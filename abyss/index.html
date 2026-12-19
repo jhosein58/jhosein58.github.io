@@ -100,7 +100,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Recursive:wght@400;500;600&family=Source+Code+Pro:wght@400;500;600&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Recursive:wght@400;500;600&family=Source+Code+Pro:wght@400;500;600;700&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
   <script src="syntax.js?v=0.24.0"></script>
   <script src="env.js?v=0.25.0"></script>
@@ -204,24 +204,15 @@
       height: 1px;
       background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.22) 50%, transparent 100%);
     }
-    .bg-dot-matrix {
-      background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1px);
-      background-size: 16px 16px;
-      -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 20%, transparent 100%);
-      mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 20%, transparent 100%);
-    }
-    .bg-grid-micro {
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-      background-size: 24px 24px;
-      -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 15%, transparent 100%);
-      mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 15%, transparent 100%);
-    }
     .abyss-wordmark {
-      font-size: clamp(3.25rem, 11vw, 7.5rem);
+      font-size: clamp(3.35rem, 15.5vw, 7rem);
       line-height: 1;
       gap: 0.03em;
+    }
+    @media (min-width: 640px) {
+      .abyss-wordmark {
+        font-size: clamp(4.75rem, 19vw, 15.5rem);
+      }
     }
     .abyss-wordmark-svg {
       height: 0.665em;
@@ -233,15 +224,6 @@
       padding-top: 0.04em;
       padding-bottom: 0.06em;
       font-weight: 700;
-    }
-    .grid-shadow-eclipse {
-      background:
-        radial-gradient(ellipse 34% 26% at 50% 50%, #000000 18%, rgba(0, 0, 0, 0.88) 46%, transparent 82%),
-        radial-gradient(ellipse 28% 24% at 22% 70%, rgba(0, 0, 0, 0.90) 0%, transparent 74%),
-        radial-gradient(ellipse 30% 24% at 78% 28%, rgba(0, 0, 0, 0.90) 0%, transparent 74%);
-    }
-    .abyss-soft-glow {
-      background: radial-gradient(ellipse 46% 36% at 50% 50%, rgba(255, 255, 255, 0.028) 0%, rgba(255, 255, 255, 0.006) 48%, transparent 78%);
     }
     .android-overscroll-glow {
       position: fixed;
@@ -262,6 +244,72 @@
       -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 14%, #000000 32%);
       mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 14%, #000000 32%);
     }
+    .keel-target-front {
+      background:
+        linear-gradient(135deg, rgba(20, 20, 20, 0.78) 0%, rgba(6, 6, 6, 0.88) 100%) padding-box,
+        linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.01) 100%) border-box;
+      border: 1px solid transparent;
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      transform: translateY(-50%) scale(0.95);
+      transform-origin: left center;
+      box-shadow:
+        0 14px 32px -6px rgba(0, 0, 0, 0.96),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .keel-target-mid {
+      background:
+        linear-gradient(135deg, rgba(14, 14, 14, 0.74) 0%, rgba(4, 4, 4, 0.84) 100%) padding-box,
+        linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 60%, rgba(255, 255, 255, 0.005) 100%) border-box;
+      border: 1px solid transparent;
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+      filter: blur(0.35px);
+      transform: translateY(-50%) scale(0.84);
+      transform-origin: left center;
+      box-shadow:
+        0 10px 22px -4px rgba(0, 0, 0, 0.92),
+        inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+    .keel-target-far {
+      background:
+        linear-gradient(135deg, rgba(10, 10, 10, 0.56) 0%, rgba(3, 3, 3, 0.70) 100%) padding-box,
+        linear-gradient(135deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.008) 100%) border-box;
+      border: 1px solid transparent;
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+      filter: blur(0.85px);
+      transform: translateY(-50%) scale(0.75);
+      transform-origin: left center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
+    }
+    .keel-diagram-black {
+      background:
+        linear-gradient(#000000, #000000) padding-box,
+        linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.015) 100%) border-box;
+    }
+    .keel-diagram-black:hover {
+      background:
+        linear-gradient(#000000, #000000) padding-box,
+        linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.02) 100%) border-box;
+    }
+    .keel-pass-chip {
+      background: rgba(8, 8, 8, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+    .keel-pass-1 { background: rgba(18, 18, 18, 0.96); border-color: rgba(255, 255, 255, 0.20); color: #FFFFFF; }
+    .keel-pass-2 { background: rgba(13, 13, 13, 0.94); border-color: rgba(255, 255, 255, 0.13); color: #D4D4D4; filter: blur(0.2px); }
+    .keel-pass-3 { background: rgba(9, 9, 9, 0.92); border-color: rgba(255, 255, 255, 0.075); color: #ADADAD; filter: blur(0.45px); }
+    .keel-pass-4 { background: rgba(5, 5, 5, 0.90); border-color: rgba(255, 255, 255, 0.038); color: #8C8C8C; filter: blur(0.8px); }
+    .keel-pass-5 { background: rgba(2, 2, 2, 0.88); border-color: rgba(255, 255, 255, 0.014); color: #787878; filter: blur(1.25px); }
+    .bench-depth-1 { color: #FFFFFF; }
+    .bench-depth-2 { color: #DCDCDC; }
+    .bench-depth-3 { color: #BDBDBD; }
+    .bench-depth-4 { color: #A0A0A0; }
+    .bench-depth-5 { color: #8A8A8A; }
+    .bench-depth-6 { color: #787878; }
   </style>
 </head>
 <body class="bg-background text-on-background min-h-screen min-h-[100dvh] antialiased selection:bg-primary selection:text-on-primary">
@@ -306,7 +354,7 @@
   </aside>
 
   <div id="depth-tracker" class="fixed right-10 md:right-12 lg:right-14 top-1/2 -translate-y-1/2 z-40 hidden md:flex items-center gap-2 pointer-events-none font-code" aria-live="polite">
-    <div class="flex flex-col items-end text-right leading-none bg-background px-1 py-0.5">
+    <div class="relative flex flex-col items-end text-right leading-none px-3 py-1.5" style="background: radial-gradient(ellipse 72% 68% at 58% 50%, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.32) 52%, transparent 84%); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);">
       <div class="flex items-baseline gap-1.5">
         <span id="pressure-display" class="font-code text-[11px] lg:text-label-sm text-on-surface-variant tabular-nums">1.0 ATM</span>
         <span id="depth-display" class="font-code text-[13px] lg:text-label-lg text-primary tabular-nums">0m</span>
@@ -317,9 +365,8 @@
   </div>
 
   <main class="overflow-x-clip">
-    <div class="md:pr-44 lg:pr-52 xl:pr-44 2xl:pr-28">
+    <div id="strata-wrapper" class="relative md:pr-44 lg:pr-52 xl:pr-44 2xl:pr-28">
       <section id="stage-0" data-depth="0" data-zone="SUNLIGHT ZONE" class="relative min-h-screen min-h-[100dvh] flex flex-col justify-center max-w-4xl mx-auto px-5 sm:px-gutter-lg md:px-gutter-xl pt-20 pb-10 sm:pt-24 sm:pb-12 lg:pt-28 lg:pb-14">
-        <div class="pointer-events-none absolute top-20 right-4 sm:right-8 w-56 h-56 sm:w-72 sm:h-72 bg-dot-matrix" aria-hidden="true"></div>
 
         <div class="relative z-10 mb-gutter-md lg:mb-gutter-lg">
           <span class="font-code text-label-sm tracking-widest text-primary uppercase tabular-nums">
@@ -331,71 +378,43 @@
           Most languages live at the surface.
         </h1>
         <p class="relative z-10 font-body text-body-md sm:text-body-lg text-on-surface max-w-prose text-pretty mb-gutter-lg lg:mb-gutter-xl">
-          Garbage collectors, runtime reflection, and hidden allocations trade determinism for convenience. Every layer of abstraction adds latency you cannot see and memory you do not control.
+          Runtime reflection, heavy builds, and hidden allocations trade determinism for convenience. Every layer of abstraction adds latency you cannot see and memory you do not control.
         </p>
 
-        <div class="relative z-10 overflow-hidden py-2">
+        <div class="card-fade-row relative z-[1] overflow-hidden py-2" style="-webkit-mask-image: linear-gradient(to right, #000000 18%, rgba(0, 0, 0, 0.58) 44%, rgba(0, 0, 0, 0.16) 72%, transparent 95%); mask-image: linear-gradient(to right, #000000 18%, rgba(0, 0, 0, 0.58) 44%, rgba(0, 0, 0, 0.16) 72%, transparent 95%);">
           <div class="flex items-stretch gap-gutter-sm">
             <div class="mono-grad-box rounded-lg p-gutter-md w-44 sm:w-52 shrink-0 flex flex-col gap-gutter-xs">
-              <span class="font-code text-label-sm tracking-widest text-on-surface-variant uppercase">01 // Latency</span>
-              <h2 class="font-title text-title-lg text-primary">GC Pauses</h2>
-              <p class="font-body text-body-md text-on-surface-variant text-pretty">
-                Stop-the-world collectors and hidden hooks stall execution when timing matters.
-              </p>
-            </div>
-
-            <div class="mono-grad-box rounded-lg p-gutter-md w-44 sm:w-52 shrink-0 flex flex-col gap-gutter-xs origin-left" style="transform: scale(0.95); filter: blur(0.6px);">
-              <span class="font-code text-label-sm tracking-widest text-on-surface-variant uppercase">02 // Tooling</span>
               <h2 class="font-title text-title-lg text-primary">Heavy Builds</h2>
               <p class="font-body text-body-md text-on-surface-variant text-pretty">
                 Pointer-chasing ASTs burn memory just to type-check everyday code.
               </p>
             </div>
 
-            <div class="mono-grad-box rounded-lg p-gutter-md w-44 sm:w-52 shrink-0 flex flex-col gap-gutter-xs origin-left" style="transform: scale(0.90); filter: blur(1.6px);" aria-hidden="true">
-              <span class="font-code text-label-sm tracking-widest text-on-surface-variant uppercase">03 // Interop</span>
+            <div class="mono-grad-box rounded-lg p-gutter-md w-44 sm:w-52 shrink-0 flex flex-col gap-gutter-xs origin-left" style="transform: scale(0.95); filter: blur(0.6px);">
               <h2 class="font-title text-title-lg text-primary">FFI Friction</h2>
               <p class="font-body text-body-md text-on-surface-variant text-pretty">
                 Boundary glue and marshaling wrappers slow down every native C call.
               </p>
             </div>
 
-            <div class="mono-grad-box rounded-lg p-gutter-md w-44 sm:w-52 shrink-0 flex flex-col gap-gutter-xs origin-left" style="transform: scale(0.84); filter: blur(3px);" aria-hidden="true">
-              <span class="font-code text-label-sm tracking-widest text-on-surface-variant uppercase">04 // Memory</span>
+            <div class="mono-grad-box rounded-lg p-gutter-md w-44 sm:w-52 shrink-0 flex flex-col gap-gutter-xs origin-left" style="transform: scale(0.90); filter: blur(1.6px);" aria-hidden="true">
               <h2 class="font-title text-title-lg text-primary">Silent Heap</h2>
               <p class="font-body text-body-md text-on-surface-variant text-pretty">
                 Implicit boxing and closures scatter allocations across hot loops.
               </p>
             </div>
 
-            <div class="mono-grad-box rounded-lg p-gutter-md w-44 sm:w-52 shrink-0 flex flex-col gap-gutter-xs origin-left" style="transform: scale(0.78); filter: blur(5px);" aria-hidden="true">
-              <span class="font-code text-label-sm tracking-widest text-on-surface-variant uppercase">05 // Control</span>
+            <div class="mono-grad-box rounded-lg p-gutter-md w-44 sm:w-52 shrink-0 flex flex-col gap-gutter-xs origin-left" style="transform: scale(0.84); filter: blur(3px);" aria-hidden="true">
               <h2 class="font-title text-title-lg text-primary">Unwinding</h2>
               <p class="font-body text-body-md text-on-surface-variant text-pretty">
                 Hidden stack frames obscure failure paths and bloat binaries.
               </p>
             </div>
-
-            <div class="mono-grad-box rounded-lg p-gutter-md w-44 sm:w-52 shrink-0 flex flex-col gap-gutter-xs origin-left" style="transform: scale(0.72); filter: blur(7.5px);" aria-hidden="true">
-              <span class="font-code text-label-sm tracking-widest text-on-surface-variant uppercase">06 // Overhead</span>
-              <h2 class="font-title text-title-lg text-primary">Reflection</h2>
-              <p class="font-body text-body-md text-on-surface-variant text-pretty">
-                Runtime metadata ships dead weight into production builds.
-              </p>
-            </div>
           </div>
-
-          <div class="pointer-events-none absolute inset-0 z-20" style="background: linear-gradient(to right, transparent 18%, rgba(0, 0, 0, 0.42) 44%, rgba(0, 0, 0, 0.84) 72%, #000000 95%);" aria-hidden="true"></div>
-        </div>
-
-        <div class="relative z-10 mt-8 sm:mt-10 lg:mt-12 flex items-center gap-gutter-sm font-code text-label-sm tracking-widest text-on-surface uppercase">
-          <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">south</span>
-          <span>Scroll to descend</span>
         </div>
       </section>
 
       <section id="stage-200" data-depth="-200" data-zone="TWILIGHT ZONE" class="relative min-h-screen min-h-[100dvh] flex flex-col justify-center max-w-4xl mx-auto px-5 sm:px-gutter-lg md:px-gutter-xl py-16 md:py-20 lg:py-section">
-        <div class="pointer-events-none absolute bottom-16 left-4 sm:left-6 w-52 h-52 sm:w-64 sm:h-64 bg-grid-micro" aria-hidden="true"></div>
 
         <div class="relative z-10 mb-gutter-md">
           <span class="font-code text-label-sm tracking-widest text-primary uppercase tabular-nums">
@@ -404,13 +423,13 @@
         </div>
 
         <h2 class="relative z-10 font-headline text-display-md-mobile sm:text-[2.25rem] sm:leading-[1.15] lg:text-display-md text-grad-mono text-balance mb-gutter-sm sm:mb-gutter-md">
-          Declaration-First Syntax.
+          Clarity down to the metal.
         </h2>
         <p class="relative z-10 font-body text-body-md sm:text-body-lg text-on-surface max-w-prose text-pretty mb-gutter-lg lg:mb-gutter-xl">
-          Orthogonal grammar rules and explicit method receivers ensure zero ambiguity between declarations and expressions.
+          Orthogonal declaration-first syntax gives humans and AI direct bare-metal control with zero hidden allocations or ceremony.
         </p>
 
-        <div class="code-box mono-grad-box rounded-lg overflow-hidden">
+        <div class="relative z-10 code-box mono-grad-box rounded-lg overflow-hidden">
           <button type="button" class="run-code-btn absolute top-3 right-3 sm:top-3.5 sm:right-3.5 z-20 w-8 h-8 rounded-full bg-primary text-on-primary hover:bg-primary-container disabled:opacity-70 flex items-center justify-center transition-colors duration-state-change cursor-pointer" data-target="code-200" aria-label="Run code" title="Run (Ctrl+Enter)">
             <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">play_arrow</span>
           </button>
@@ -502,7 +521,6 @@ main :: fn() {
       </section>
 
       <section id="stage-6000" data-depth="-6000" data-zone="ABYSSAL ZONE" class="relative min-h-screen min-h-[100dvh] flex flex-col justify-center max-w-4xl mx-auto px-5 sm:px-gutter-lg md:px-gutter-xl py-16 md:py-20 lg:py-section">
-        <div class="pointer-events-none absolute bottom-20 right-4 sm:right-12 w-56 h-44 sm:w-72 sm:h-56 bg-dot-matrix" aria-hidden="true"></div>
 
         <div class="relative z-10 mb-gutter-md">
           <span class="font-code text-label-sm tracking-widest text-primary uppercase tabular-nums">
@@ -514,53 +532,266 @@ main :: fn() {
           No dead weight survives the deep.
         </h2>
         <p class="relative z-10 font-body text-body-md sm:text-body-lg text-on-surface max-w-prose text-pretty mb-gutter-lg lg:mb-gutter-xl">
-          <code class="font-code text-primary">HIR</code> forks cleanly at the floor: a direct fast lowerer emits <code class="font-code text-primary">Bytecode VM</code> at light speed, while laying the <code class="font-code text-primary">Keel</code>—our <code class="font-code text-primary">SSA</code> backend—runs <code class="font-code text-primary">DCE</code>, <code class="font-code text-primary">CF</code>, and <code class="font-code text-primary">CFG</code> passes before emitting native <code class="font-code text-primary">x86_64</code>, <code class="font-code text-primary">ELF</code>, or symmetric <code class="font-code text-primary">ISO C99</code>.
+          <code class="font-code text-primary">HIR</code> lowers directly into <code class="font-code text-primary">AIR</code> through <code class="font-code text-primary">Keel</code>—our unified backend. With a native <code class="font-code text-primary">AIR</code> interpreter for comptime and <code class="font-code text-primary">DCE</code>, <code class="font-code text-primary">CF</code>, and <code class="font-code text-primary">CFG</code> passes, one backbone emits <code class="font-code text-primary">x86_64</code>, <code class="font-code text-primary">ELF</code>, <code class="font-code text-primary">ISO C99</code>, <code class="font-code text-primary">JIT</code>, and <code class="font-code text-primary">VM</code>.
         </p>
 
-        <div class="relative z-10 mono-grad-box rounded-lg p-3 sm:p-gutter-md md:p-gutter-lg overflow-x-auto">
-          <svg class="min-w-[540px] sm:min-w-0 w-full h-auto block" viewBox="0 0 800 228" role="img" aria-label="Compiler backend diagram: HIR lowers directly via fast lowerer to Bytecode VM, or enters the Keel SSA backend for DCE, CF, and CFG optimization before emitting x86_64, ELF, and ISO C99">
-            <defs>
-              <marker id="abyss-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-                <path d="M 0 1 L 7 4 L 0 7 z" fill="#737373"></path>
-              </marker>
-              <marker id="abyss-arrow-bright" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-                <path d="M 0 1 L 7 4 L 0 7 z" fill="#FFFFFF"></path>
-              </marker>
-            </defs>
+        <div class="relative z-10 mono-grad-box keel-diagram-black rounded-lg px-gutter-md py-3 md:px-gutter-lg md:py-3.5 overflow-x-auto">
+          <div class="relative w-full min-w-[740px]">
+            <svg class="w-full h-auto block" viewBox="0 0 800 108" role="img" aria-label="Keel backend pipeline diagram: HIR lowers into AIR, passing through DCE, CF, CFG, M2R, and Inline optimization passes, fanning out to layered smoked-glass x86_64, ELF, ISO C99, JIT, and VM targets">
+              <defs>
+                <marker id="abyss-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 7 4 L 0 7 z" fill="#737373"></path>
+                </marker>
+                <marker id="abyss-arrow-bright" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 7 4 L 0 7 z" fill="#FFFFFF"></path>
+                </marker>
+                <marker id="abyss-dot" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4.5" markerHeight="4.5">
+                  <circle cx="3" cy="3" r="1.7" fill="#737373"></circle>
+                </marker>
+                <marker id="abyss-dot-bright" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4.5" markerHeight="4.5">
+                  <circle cx="3" cy="3" r="1.9" fill="#FFFFFF"></circle>
+                </marker>
+                <linearGradient id="passes-spine-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#525252" stop-opacity="0.9"></stop>
+                  <stop offset="65%" stop-color="#383838" stop-opacity="0.45"></stop>
+                  <stop offset="100%" stop-color="#262626" stop-opacity="0.2"></stop>
+                </linearGradient>
+              </defs>
 
-            <circle cx="42" cy="108" r="3" fill="#FFFFFF"></circle>
-            <text x="54" y="113" fill="#FFFFFF" font-family="'Source Code Pro', monospace" font-size="15" font-weight="600">HIR</text>
+              <circle cx="34" cy="54" r="3" fill="#FFFFFF"></circle>
+              <text x="46" y="59" fill="#FFFFFF" font-family="'Source Code Pro', monospace" font-size="14" font-weight="600">HIR</text>
 
-            <path d="M 92 100 C 135 52, 165 52, 220 52 L 598 52" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="1.2" marker-end="url(#abyss-arrow-bright)"></path>
-            <text x="352" y="40" text-anchor="middle" fill="#9E9E9E" font-family="'Source Code Pro', monospace" font-size="11" letter-spacing="1">FAST LOWERER</text>
-            <text x="612" y="56" fill="#FFFFFF" font-family="'Source Code Pro', monospace" font-size="13">Bytecode VM</text>
+              <line x1="84" y1="54" x2="150" y2="54" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="1.1" marker-end="url(#abyss-arrow-bright)"></line>
+              <text x="117" y="42" text-anchor="middle" fill="#9E9E9E" font-family="'Source Code Pro', monospace" font-size="10" letter-spacing="1.5">LOWER</text>
 
-            <path d="M 92 116 C 125 152, 140 152, 174 152" fill="none" stroke="#737373" stroke-width="1" marker-end="url(#abyss-arrow)"></path>
+              <circle cx="162" cy="54" r="2.5" fill="#FFFFFF"></circle>
+              <text x="172" y="59" fill="#FFFFFF" font-family="'Source Code Pro', monospace" font-size="14" font-weight="600">AIR</text>
 
-            <rect x="182" y="96" width="340" height="108" rx="8" fill="#050505" stroke="#2A2A2A" stroke-width="1"></rect>
-            <text x="200" y="118" fill="#FFFFFF" font-family="'Source Code Pro', monospace" font-size="10" letter-spacing="2">KEEL</text>
+              <line x1="208" y1="54" x2="232" y2="54" stroke="#525252" stroke-width="1" marker-end="url(#abyss-arrow)"></line>
+              <line x1="236" y1="54" x2="496" y2="54" stroke="url(#passes-spine-grad)" stroke-width="1"></line>
 
-            <g font-family="'Source Code Pro', monospace">
-              <text x="200" y="158" fill="#FFFFFF" font-size="13">SSA</text>
-              <line x1="234" y1="154" x2="274" y2="154" stroke="#525252" stroke-width="1" marker-end="url(#abyss-arrow)"></line>
+              <circle cx="500" cy="54" r="2.5" fill="#FFFFFF"></circle>
 
-              <text x="288" y="158" fill="#FFFFFF" font-size="12">DCE</text>
-              <circle cx="332" cy="154" r="1.5" fill="#525252"></circle>
-              <text x="350" y="158" fill="#FFFFFF" font-size="12">CF</text>
-              <circle cx="386" cy="154" r="1.5" fill="#525252"></circle>
-              <text x="404" y="158" fill="#FFFFFF" font-size="12">CFG</text>
-            </g>
+              <path d="M 502 54 C 582 54, 592 36, 669 36" fill="none" stroke="#525252" stroke-opacity="0.65" stroke-width="1" marker-end="url(#abyss-dot)"></path>
+              <path d="M 502 54 C 570 54, 578 89, 643 89" fill="none" stroke="#525252" stroke-opacity="0.65" stroke-width="1" marker-end="url(#abyss-dot)"></path>
 
-            <path d="M 522 152 C 562 152, 566 112, 598 112" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.1" marker-end="url(#abyss-arrow-bright)"></path>
-            <path d="M 522 152 L 598 152" fill="none" stroke="#737373" stroke-width="1" marker-end="url(#abyss-arrow)"></path>
-            <path d="M 522 152 C 562 152, 566 192, 598 192" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.1" marker-end="url(#abyss-arrow-bright)"></path>
+              <path d="M 502 54 C 554 54, 560 72, 611 72" fill="none" stroke="#737373" stroke-width="1" marker-end="url(#abyss-dot)"></path>
 
-            <g font-family="'Source Code Pro', monospace" font-size="13">
-              <text x="612" y="116" fill="#FFFFFF">x86_64</text>
-              <text x="612" y="156" fill="#9E9E9E">ELF</text>
-              <text x="612" y="196" fill="#FFFFFF">ISO C99 <tspan fill="#737373" font-size="11">  1:1 ABI</tspan></text>
-            </g>
-          </svg>
+              <path d="M 502 54 C 550 54, 554 19, 601 19" fill="none" stroke="#FFFFFF" stroke-opacity="0.82" stroke-width="1.15" marker-end="url(#abyss-dot-bright)"></path>
+              <path d="M 502 54 C 544 54, 548 54, 589 54" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="1.15" marker-end="url(#abyss-dot-bright)"></path>
+            </svg>
+
+            <div class="absolute z-20 flex items-center gap-1.5 pointer-events-none select-none" style="left: 29.75%; top: 50%; transform: translateY(-50%);">
+              <div class="keel-pass-chip keel-pass-1 inline-flex items-center justify-center rounded px-2 py-1 leading-none">
+                <span class="font-code text-[11px] xl:text-label-sm leading-none">DCE</span>
+              </div>
+              <div class="keel-pass-chip keel-pass-2 inline-flex items-center justify-center rounded px-2 py-1 leading-none">
+                <span class="font-code text-[11px] xl:text-label-sm leading-none">CF</span>
+              </div>
+              <div class="keel-pass-chip keel-pass-3 inline-flex items-center justify-center rounded px-2 py-1 leading-none">
+                <span class="font-code text-[11px] xl:text-label-sm leading-none">CFG</span>
+              </div>
+              <div class="keel-pass-chip keel-pass-4 inline-flex items-center justify-center rounded px-2 py-1 leading-none">
+                <span class="font-code text-[11px] xl:text-label-sm leading-none">M2R</span>
+              </div>
+              <div class="keel-pass-chip keel-pass-5 inline-flex items-center justify-center rounded px-2 py-1 leading-none">
+                <span class="font-code text-[11px] xl:text-label-sm leading-none">Inline</span>
+              </div>
+            </div>
+
+            <div class="keel-target-far absolute z-10 inline-flex items-center justify-center rounded-md px-2.5 py-1.5 leading-none opacity-55 pointer-events-none select-none" style="left: 84.25%; top: 33.33%;">
+              <span class="font-code text-[11px] xl:text-label-sm leading-none text-on-surface whitespace-nowrap">ELF</span>
+            </div>
+
+            <div class="keel-target-far absolute z-10 inline-flex items-center justify-center rounded-md px-2.5 py-1.5 leading-none opacity-55 pointer-events-none select-none" style="left: 81%; top: 82.41%;">
+              <span class="font-code text-[11px] xl:text-label-sm leading-none text-on-surface whitespace-nowrap">VM / Interpreter</span>
+            </div>
+
+            <div class="keel-target-mid absolute z-20 inline-flex items-center justify-center rounded-md px-3 py-1.5 leading-none opacity-85 pointer-events-none select-none" style="left: 77%; top: 66.67%;">
+              <span class="font-code text-[11px] xl:text-label-sm leading-none text-on-surface whitespace-nowrap">JIT</span>
+            </div>
+
+            <div class="keel-target-front absolute z-30 inline-flex items-center justify-center rounded-md px-3 py-1.5 leading-none pointer-events-none select-none" style="left: 75.75%; top: 17.59%;">
+              <span class="font-code text-[11px] xl:text-label-sm leading-none text-primary font-medium whitespace-nowrap">x86_64</span>
+            </div>
+
+            <div class="keel-target-front absolute z-30 inline-flex items-center justify-center rounded-md px-3 py-1.5 leading-none pointer-events-none select-none" style="left: 74.25%; top: 50%;">
+              <span class="font-code text-[11px] xl:text-label-sm leading-none text-primary font-medium whitespace-nowrap">ISO C99</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative z-10 mt-gutter-xl">
+          <div class="mb-gutter-lg">
+            <h3 class="font-headline text-title-lg md:text-headline-md text-secondary text-balance">
+              Where the swiftest currents fall behind.
+            </h3>
+            <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty mt-2">
+              100K-line cold builds, minimum-size stripped binaries, core compiler footprints, and peak-optimized runtime speed on x86_64 Linux—measured head-to-head against Zig, C, C++, Go, and Rust.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="mono-grad-box keel-diagram-black rounded-lg p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="font-code text-label-sm tracking-wider text-primary uppercase">Compile Time</span>
+                <span class="font-code text-label-sm text-on-surface-variant">lower is faster</span>
+              </div>
+
+              <div class="space-y-1.5 font-code text-[11px] sm:text-label-sm tabular-nums">
+                <div class="bench-depth-1 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="font-medium truncate">ABYSS</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary" style="width: 13.0%;"></div></div>
+                  <span class="font-medium text-right">0.48s</span>
+                </div>
+                <div class="bench-depth-2 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">Zig</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-outline" style="width: 30.3%;"></div></div>
+                  <span class="text-right">1.11s</span>
+                </div>
+                <div class="bench-depth-3 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">C (Clang -O0)</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary/45" style="width: 30.5%;"></div></div>
+                  <span class="text-right">1.12s</span>
+                </div>
+                <div class="bench-depth-4 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">C++ (Clang -O0)</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary/30" style="width: 34.3%;"></div></div>
+                  <span class="text-right">1.26s</span>
+                </div>
+                <div class="bench-depth-5 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">Go</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary/25" style="width: 52.9%;"></div></div>
+                  <span class="text-right">1.94s</span>
+                </div>
+                <div class="bench-depth-6 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">Rust</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary/20" style="width: 100%;"></div></div>
+                  <span class="text-right">3.66s</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mono-grad-box keel-diagram-black rounded-lg p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="font-code text-label-sm tracking-wider text-primary uppercase">Binary Size</span>
+                <span class="font-code text-label-sm text-on-surface-variant">lower is smaller</span>
+              </div>
+
+              <div class="space-y-1.5 font-code text-[11px] sm:text-label-sm tabular-nums">
+                <div class="bench-depth-1 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="font-medium truncate">ABYSS</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary" style="width: 16.6%;"></div></div>
+                  <span class="font-medium text-right">507 KB</span>
+                </div>
+                <div class="bench-depth-2 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">C (GCC -Os)</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-outline" style="width: 16.7%;"></div></div>
+                  <span class="text-right">507 KB</span>
+                </div>
+                <div class="bench-depth-3 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">C++ (GCC -Os)</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary/45" style="width: 16.7%;"></div></div>
+                  <span class="text-right">507 KB</span>
+                </div>
+                <div class="bench-depth-4 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">Zig (Small)</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary/30" style="width: 20.0%;"></div></div>
+                  <span class="text-right">608 KB</span>
+                </div>
+                <div class="bench-depth-5 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">Rust (opt-z)</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary/25" style="width: 31.8%;"></div></div>
+                  <span class="text-right">967 KB</span>
+                </div>
+                <div class="bench-depth-6 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">Go (-s -w)</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary/20" style="width: 100%;"></div></div>
+                  <span class="text-right">2.97 MB</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mono-grad-box keel-diagram-black rounded-lg p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="font-code text-label-sm tracking-wider text-primary uppercase">Compiler Size</span>
+                <span class="font-code text-label-sm text-on-surface-variant">lower is smaller</span>
+              </div>
+
+              <div class="space-y-1.5 font-code text-[11px] sm:text-label-sm tabular-nums">
+                <div class="bench-depth-1 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="font-medium truncate">ABYSS</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary min-w-[2px]" style="width: 0.3%;"></div></div>
+                  <span class="font-medium text-right">0.9 MB</span>
+                </div>
+                <div class="bench-depth-2 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">C (GCC)</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-outline" style="width: 12.4%;"></div></div>
+                  <span class="text-right">44 MB</span>
+                </div>
+                <div class="bench-depth-3 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">C++ (GCC)</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary/45" style="width: 13.3%;"></div></div>
+                  <span class="text-right">47 MB</span>
+                </div>
+                <div class="bench-depth-4 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">Go</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary/30" style="width: 14.8%;"></div></div>
+                  <span class="text-right">53 MB</span>
+                </div>
+                <div class="bench-depth-5 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">Zig</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary/25" style="width: 48.6%;"></div></div>
+                  <span class="text-right">173 MB</span>
+                </div>
+                <div class="bench-depth-6 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">Rust</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary/20" style="width: 100%;"></div></div>
+                  <span class="text-right">355 MB</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mono-grad-box keel-diagram-black rounded-lg p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="font-code text-label-sm tracking-wider text-primary uppercase">Runtime Speed</span>
+                <span class="font-code text-label-sm text-on-surface-variant">lower is faster</span>
+              </div>
+
+              <div class="space-y-1.5 font-code text-[11px] sm:text-label-sm tabular-nums">
+                <div class="bench-depth-2 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">Rust (-O3)</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-outline" style="width: 16.3%;"></div></div>
+                  <span class="text-right">390 ms</span>
+                </div>
+                <div class="bench-depth-3 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">Zig (Fast)</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary/45" style="width: 16.6%;"></div></div>
+                  <span class="text-right">399 ms</span>
+                </div>
+                <div class="bench-depth-1 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="font-medium truncate">ABYSS (Clang -O3)</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary" style="width: 16.9%;"></div></div>
+                  <span class="font-medium text-right">405 ms</span>
+                </div>
+                <div class="bench-depth-4 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">C++ (Clang -O3)</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary/30" style="width: 17.0%;"></div></div>
+                  <span class="text-right">407 ms</span>
+                </div>
+                <div class="bench-depth-5 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">C (Clang -O3)</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary/25" style="width: 17.0%;"></div></div>
+                  <span class="text-right">407 ms</span>
+                </div>
+                <div class="bench-depth-6 grid grid-cols-[6.75rem_1fr_3.5rem] sm:grid-cols-[8.25rem_1fr_3.75rem] items-center gap-2.5">
+                  <span class="truncate">Go (v3)</span>
+                  <div class="h-1 w-full rounded-full bg-white/[0.06] overflow-hidden"><div class="h-full rounded-full bg-primary/20" style="width: 100%;"></div></div>
+                  <span class="text-right">2.40 s</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -568,12 +799,10 @@ main :: fn() {
     </div>
 
     <section id="stage-revelation" data-depth="-Infinity" data-zone="THE ABYSS" class="relative min-h-screen min-h-[100dvh] w-full flex flex-col items-center justify-center text-center px-5 sm:px-gutter-lg md:px-gutter-xl py-16 md:py-section overflow-hidden">
-      <div class="pointer-events-none absolute inset-0 bg-grid-micro" aria-hidden="true"></div>
-      <div class="pointer-events-none absolute inset-0 grid-shadow-eclipse" aria-hidden="true"></div>
-      <div class="pointer-events-none absolute inset-0 abyss-soft-glow" aria-hidden="true"></div>
+      <canvas id="abyss-binary-bg" class="pointer-events-none absolute inset-0 z-0 w-full h-full block" aria-hidden="true"></canvas>
 
-      <div id="abyss-center-cluster" class="relative z-10 w-full max-w-md sm:w-auto sm:max-w-none inline-flex flex-col items-stretch gap-gutter-xl transition-transform duration-200 ease-out">
-        <div class="abyss-wordmark flex items-baseline justify-center text-grad-abyss" aria-label="ABYSS">
+      <div id="abyss-center-cluster" class="relative z-10 w-full sm:w-auto inline-flex flex-col items-center gap-gutter-xl transition-transform duration-200 ease-out">
+        <div id="abyss-wordmark" class="abyss-wordmark flex items-baseline justify-center text-grad-abyss opacity-0 pointer-events-none select-none" aria-label="ABYSS">
           <svg class="abyss-wordmark-svg shrink-0" viewBox="270 313.5 705 626" aria-hidden="true">
             <g fill="currentColor">
               <polygon points="550.0,313.5 702.0,313.5 975.0,939.5 820.0,939.5 626.0,468.0 425.0,939.5 270.0,939.5"></polygon>
@@ -585,7 +814,7 @@ main :: fn() {
           </h2>
         </div>
 
-        <div class="w-full flex flex-col sm:grid sm:grid-cols-2 gap-gutter-md">
+        <div class="w-full max-w-md flex flex-col sm:grid sm:grid-cols-2 gap-gutter-md">
           <a href="/abyss/playground/" class="w-full inline-flex items-center justify-center px-gutter-lg py-3 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
             <span>Open Playground</span>
           </a>
@@ -988,6 +1217,202 @@ main :: fn() {
           if (targetId) runCodeSnippet(targetId, btn);
         });
       });
+
+      const abyssBinaryCanvas = document.getElementById('abyss-binary-bg');
+      const abyssWordmarkEl = document.getElementById('abyss-wordmark');
+      let binaryResizeTimer = null;
+
+      function renderAbyssBinaryField() {
+        if (!abyssBinaryCanvas) return;
+        const rect = abyssBinaryCanvas.getBoundingClientRect();
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        abyssBinaryCanvas.width = w * dpr;
+        abyssBinaryCanvas.height = h * dpr;
+
+        const ctx = abyssBinaryCanvas.getContext('2d');
+        if (!ctx) return;
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        let maskData = null;
+        let maskTop = h * 0.35;
+        let maskHeight = 120;
+        let maskLeft = w * 0.15;
+        let maskWidth = w * 0.7;
+
+        if (abyssWordmarkEl && w > 0 && h > 0) {
+          const svgEl = abyssWordmarkEl.querySelector('svg');
+          const textEl = abyssWordmarkEl.querySelector('h2');
+          if (svgEl && textEl) {
+            const maskCanvas = document.createElement('canvas');
+            maskCanvas.width = w;
+            maskCanvas.height = h;
+            const mCtx = maskCanvas.getContext('2d');
+            if (mCtx) {
+              const svgRect = svgEl.getBoundingClientRect();
+              const textRect = textEl.getBoundingClientRect();
+              const sx = svgRect.left - rect.left;
+              const sy = svgRect.top - rect.top;
+              const sw = svgRect.width;
+              const sh = svgRect.height;
+
+              maskTop = Math.min(sy, textRect.top - rect.top);
+              const maskBottom = Math.max(sy + sh, textRect.bottom - rect.top);
+              maskHeight = Math.max(1, maskBottom - maskTop);
+
+              maskLeft = Math.min(sx, textRect.left - rect.left);
+              const maskRight = Math.max(sx + sw, textRect.right - rect.left);
+              maskWidth = Math.max(1, maskRight - maskLeft);
+
+              const blurPx = Math.max(1.8, Math.min(4.5, maskHeight * 0.02));
+              if ('filter' in mCtx) {
+                mCtx.filter = 'blur(' + blurPx.toFixed(1) + 'px)';
+              }
+
+              mCtx.fillStyle = '#FFFFFF';
+              mCtx.save();
+              mCtx.translate(sx, sy);
+              mCtx.scale(sw / 705, sh / 626);
+              mCtx.translate(-270, -313.5);
+              mCtx.beginPath();
+              mCtx.moveTo(550.0, 313.5);
+              mCtx.lineTo(702.0, 313.5);
+              mCtx.lineTo(975.0, 939.5);
+              mCtx.lineTo(820.0, 939.5);
+              mCtx.lineTo(626.0, 468.0);
+              mCtx.lineTo(425.0, 939.5);
+              mCtx.lineTo(270.0, 939.5);
+              mCtx.closePath();
+              mCtx.fill();
+              mCtx.beginPath();
+              mCtx.arc(626.0, 745.0, 70.0, 0, Math.PI * 2);
+              mCtx.fill();
+              mCtx.restore();
+
+              const cs = window.getComputedStyle(textEl);
+              mCtx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+              mCtx.textAlign = 'left';
+              mCtx.textBaseline = 'alphabetic';
+              if ('letterSpacing' in mCtx) {
+                mCtx.letterSpacing = cs.letterSpacing;
+              }
+              mCtx.fillText('BYSS', textRect.left - rect.left, sy + sh);
+              if ('filter' in mCtx) {
+                mCtx.filter = 'none';
+              }
+
+              maskData = mCtx.getImageData(0, 0, w, h).data;
+            }
+          }
+        }
+
+        function terrainHeight(px, py) {
+          const nx = px * 0.0042;
+          const ny = py * 0.0042;
+          const wx = nx + 0.55 * Math.sin(ny * 1.35 + 0.7) + 0.25 * Math.cos(nx * 2.1 - ny * 1.4);
+          const wy = ny + 0.55 * Math.cos(nx * 1.25 - 0.4) + 0.25 * Math.sin(ny * 2.2 + nx * 1.3);
+
+          const ridge1 = 1 - Math.abs(Math.sin(wx * 1.65 + wy * 0.95));
+          const ridge2 = 1 - Math.abs(Math.cos(wx * 2.85 - wy * 2.35 + 1.1));
+          const swell = 0.5 + 0.5 * Math.sin(wx * 0.85 - wy * 1.15);
+          const micro = 0.5 + 0.5 * Math.sin(px * 0.018 + py * 0.014);
+
+          return ridge1 * 0.48 + ridge2 * 0.26 + swell * 0.18 + micro * 0.08;
+        }
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const cellW = 6.5;
+        const cellH = 8;
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const eps = 6;
+        const bgFont = '500 7.5px "Source Code Pro", monospace';
+        const midFont = '600 8px "Source Code Pro", monospace';
+        const fgFont = '700 8.5px "Source Code Pro", monospace';
+
+        for (let row = 0, y = 4; y < h - 4; row++, y += cellH) {
+          const edgeY = Math.sin(Math.min(1, Math.max(0, y / h)) * Math.PI);
+          const vFade = Math.pow(edgeY, 0.35);
+
+          for (let col = 0, x = 4; x < w - 4; col++, x += cellW) {
+            const hash = ((col * 73856093 ^ row * 19349663) >>> 0) % 100;
+            const bit = (hash & 1) ? '1' : '0';
+
+            let maskAlpha = 0;
+            if (maskData) {
+              const px = Math.min(w - 1, Math.max(0, Math.round(x)));
+              const py = Math.min(h - 1, Math.max(0, Math.round(y)));
+              maskAlpha = maskData[(py * w + px) * 4 + 3] / 255;
+            }
+
+            if (maskAlpha > 0.08) {
+              const u = Math.min(1, Math.max(0, (x - maskLeft) / maskWidth));
+              const v = Math.min(1, Math.max(0, (y - maskTop) / maskHeight));
+
+              const vLight = 1.0 - Math.pow(v, 1.15) * 0.28;
+              const brCorner = Math.pow(u, 1.25) * Math.pow(v, 1.1);
+              const brFalloff = 1.0 - brCorner * 0.56;
+              const tlKey = 0.14 * Math.exp(-(Math.pow((u - 0.16) * 1.15, 2) + Math.pow((v - 0.15) * 1.35, 2)));
+              const caustic = 0.94 + 0.06 * Math.sin(u * 8.5 - v * 3.5);
+
+              const bevel = Math.min(1, 0.24 + Math.pow(maskAlpha, 1.15) * 0.86);
+              const light = Math.min(1, bevel * (vLight * brFalloff * caustic + tlKey));
+
+              const shadowMix = Math.min(1, v * 0.42 + brCorner * 0.72);
+              const r = Math.round(255 - shadowMix * 135);
+              const g = Math.round(255 - shadowMix * 124);
+              const b = Math.round(255 - shadowMix * 105);
+
+              ctx.font = bevel > 0.65 ? fgFont : (bevel > 0.42 ? midFont : bgFont);
+              ctx.fillStyle = 'rgba(' + r + ', ' + g + ', ' + b + ', ' + light.toFixed(3) + ')';
+              ctx.fillText(bit, x, y);
+              continue;
+            }
+
+            const edgeX = Math.sin(Math.min(1, Math.max(0, x / w)) * Math.PI);
+            const hFade = Math.pow(edgeX, 0.22);
+
+            const elev = terrainHeight(x, y);
+            const dx = (terrainHeight(x + eps, y) - terrainHeight(x - eps, y)) / (2 * eps);
+            const dy = (terrainHeight(x, y + eps) - terrainHeight(x, y - eps)) / (2 * eps);
+
+            const hillshade = Math.max(0, Math.min(1, 0.45 + (-dx * 0.72 - dy * 0.72) * 68));
+            const contourPhase = (elev * 7.5) % 1;
+            const contour = Math.exp(-Math.pow((contourPhase - 0.5) * 7.0, 2)) * 0.44 * Math.pow(elev, 0.7);
+
+            const distCenter = Math.hypot((x - cx) * 0.42, (y - cy) * 0.85);
+            const centerEclipse = 1 - 0.45 * Math.exp(-Math.pow(distCenter / 240, 1.8));
+
+            const relief = Math.pow(elev, 1.55);
+            const lum = 0.08 + relief * (0.32 + 0.68 * hillshade) + contour;
+            const alpha = lum * vFade * hFade * centerEclipse * 0.85;
+
+            if (alpha > 0.025) {
+              const crest = Math.min(1, hillshade * 0.62 + elev * 0.48);
+              const shade = Math.round(165 + crest * 90);
+              ctx.font = bgFont;
+              ctx.fillStyle = 'rgba(' + shade + ', ' + shade + ', ' + shade + ', ' + Math.min(0.78, alpha).toFixed(3) + ')';
+              ctx.fillText(bit, x, y);
+            }
+          }
+        }
+      }
+
+      function scheduleBinaryFieldRender() {
+        clearTimeout(binaryResizeTimer);
+        binaryResizeTimer = setTimeout(renderAbyssBinaryField, 120);
+      }
+
+      renderAbyssBinaryField();
+      window.addEventListener('resize', scheduleBinaryFieldRender);
+      window.addEventListener('orientationchange', scheduleBinaryFieldRender);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(renderAbyssBinaryField);
+      }
 
       window.addEventListener('load', function () {
         if (window.AbyssEnv && typeof window.AbyssEnv.load === 'function') {
