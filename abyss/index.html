@@ -102,8 +102,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Recursive:wght@400;500;600&family=Source+Code+Pro:wght@400;500;600;700&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
-  <script src="syntax.js?v=0.24.0"></script>
-  <script src="env.js?v=0.25.0"></script>
+  <script src="syntax.js?v=0.35.0"></script>
+  <script src="env.js?v=0.35.0"></script>
   <style>
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
       display: inline-block;
@@ -432,9 +432,7 @@
             <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">play_arrow</span>
           </button>
           <div class="relative p-4 sm:p-gutter-lg pr-12 sm:pr-14 font-code text-[13px] sm:text-code-md text-on-surface overflow-x-auto">
-            <pre class="code-fade-mask"><code id="code-200" data-lang="abyss">import std.io: print
-
-Point :: struct {
+            <pre class="code-fade-mask"><code id="code-200" data-lang="abyss">Point :: struct {
     x, y i32
 
     dist_sq :: fn(self &amp;Self) i32 {

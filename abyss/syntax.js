@@ -131,18 +131,18 @@ function setTheme(themeKeyOrObj) {
   injectTheme(themeKeyOrObj);
 }
 
-const ABYSS_KEYWORDS = new Set(["if","match","for","in","else","while","break","cont","ret","cmpt","fn","struct","enum","import","and","or","not","as"]);
-const ABYSS_PRIMITIVES = new Set(["u8","u16","u32","u64","u128","usize","i8","i16","i32","i64","i128","isize","f16","f32","f64","f128","bool","type","Self"]);
-const ABYSS_BOOLEANS = new Set(["true","false"]);
+const ABYSS_KEYWORDS = new Set(["if","match","for","in","else","while","break","cont","ret","cmpt","fn","struct","enum","extern","and","or","not","as"]);
+const ABYSS_PRIMITIVES = new Set(["u8","u16","u32","u64","u128","i8","i16","i32","i64","i128","f32","f64","bool","type","unit","Self"]);
+const ABYSS_BOOLEANS = new Set(["true","false","null"]);
 
 function highlightAbyss(code) {
   if (!code) return "";
   const pattern = [
     "--[^\\r\\n]*",
     "`(?:\\\\`|[^`])*`|c\"(?:\\\\.|[^\"\\\\])*\"|\"(?:\\\\.|[^\"\\\\])*\"|\\x27(?:\\\\.|[^\\x27\\\\])*\\x27",
-    "#[a-zA-Z_][a-zA-Z0-9_]*|#(?=[`\"\\(])",
+    "#[a-zA-Z_][a-zA-Z0-9_]*|#(?=[`\"\\(\\{])",
     "@[a-zA-Z_][a-zA-Z0-9_]*",
-    "0[xX][0-9a-fA-F_]+|[0-9_]+\\.[0-9_]+(?:[eE][+-]?[0-9_]+)?|(?<=[\\s\\(,])\\.[0-9_]+|[0-9_]+",
+    "0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|[0-9_]+\\.[0-9_]+(?:[eE][+-]?[0-9_]+)?|[0-9_]+[eE][+-]?[0-9_]+|[0-9_]+",
     "::|:=|\\+=|-=|\\*=|/=|%=|&=|\\|=|\\^=|<<=|>>=|==|!=|<=|>=|<<|>>|->|\\.\\.|\\.|[+\\-*/%=&|^~<>!]",
     "[;,:#()\\[\\]{}]",
     "[a-zA-Z_][a-zA-Z0-9_]*",
@@ -208,7 +208,10 @@ function highlightAbyss(code) {
         out += "<span class=\"tok-type\">" + escapeHtml(w) + "</span>";
       } else if (next && next.raw === "::") {
         const afterNext = next.next;
+        const afterTwo = afterNext && afterNext.next;
         if (afterNext && afterNext.raw === "fn") out += "<span class=\"tok-def\">" + escapeHtml(w) + "</span>";
+        else if (afterNext && (afterNext.raw === "extern" || afterNext.raw === "cmpt") && afterTwo && afterTwo.raw === "fn") out += "<span class=\"tok-def\">" + escapeHtml(w) + "</span>";
+        else if (afterNext && afterNext.raw === "extern" && afterTwo && (afterTwo.raw === "struct" || afterTwo.raw === "enum")) out += "<span class=\"tok-type\">" + escapeHtml(w) + "</span>";
         else if (afterNext && (afterNext.raw === "struct" || afterNext.raw === "enum")) out += "<span class=\"tok-type\">" + escapeHtml(w) + "</span>";
         else if (/^[A-Z]/.test(w)) out += "<span class=\"tok-type\">" + escapeHtml(w) + "</span>";
         else out += "<span class=\"tok-def\">" + escapeHtml(w) + "</span>";

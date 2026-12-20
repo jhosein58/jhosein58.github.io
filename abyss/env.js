@@ -69,7 +69,7 @@
   }
 
   const AbyssEnv = {
-    wasmPath: 'playground/abyssc.wasm?v=0.25.0',
+    wasmPath: 'playground/abyssc.wasm?v=0.35.0',
     wasmModule: null,
     loadPromise: null,
     encoder: new TextEncoder(),
@@ -247,7 +247,14 @@
           return 0;
         },
         path_create_directory: () => 0,
-        fd_readdir: () => 0
+        fd_readdir: () => 0,
+        clock_time_get: (clock_id, precision, time_ptr) => {
+          const ns = clock_id === 0
+            ? BigInt(Date.now()) * 1000000n
+            : BigInt(Math.round(performance.now() * 1e6));
+          new DataView(memory.buffer).setBigUint64(time_ptr, ns, true);
+          return 0;
+        }
       };
 
       const t0 = performance.now();
