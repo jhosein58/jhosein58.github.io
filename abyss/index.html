@@ -357,11 +357,20 @@
         0 12px 30px -6px rgba(0, 0, 0, 0.95),
         inset 0 1px 0 rgba(255, 255, 255, 0.10);
     }
+    .site-header {
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .site-header.is-hidden {
+      opacity: 0;
+      transform: translate3d(0, -10px, 0);
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="bg-background text-on-background min-h-screen min-h-[100dvh] antialiased selection:bg-primary selection:text-on-primary">
 
-  <header class="fixed top-0 left-0 right-0 z-30 bg-background/90 backdrop-blur-md">
+  <header id="site-header" class="site-header fixed top-0 left-0 right-0 z-30 bg-background/90 backdrop-blur-md">
     <div class="max-w-5xl mx-auto px-4 sm:px-gutter-lg md:px-gutter-xl h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-gutter-md">
       <a href="#stage-0" class="flex items-center text-primary hover:text-primary-container transition-colors duration-state-change shrink-0" aria-label="ABYSS Home">
         <svg class="h-5 sm:h-6 w-auto block" viewBox="230 250 2850 740" aria-hidden="true">
@@ -888,6 +897,7 @@ main :: fn() {
 
   <script>
     (function () {
+      const siteHeader = document.getElementById('site-header');
       const depthDisplay = document.getElementById('depth-display');
       const pressureDisplay = document.getElementById('pressure-display');
       const zoneDisplay = document.getElementById('zone-display');
@@ -952,6 +962,7 @@ main :: fn() {
       let lastPressureText = '';
       let lastZoneText = '';
       let lastDescendHidden = null;
+      let lastHeaderHidden = null;
 
       function measureGauge() {
         gaugeHeightPx = depthTicksContainer ? depthTicksContainer.clientHeight : 0;
@@ -1006,6 +1017,12 @@ main :: fn() {
           lastDescendHidden = hideDescend;
           if (descendLabel) descendLabel.style.opacity = hideDescend ? '0' : '1';
           if (depthEndpoint) depthEndpoint.style.pointerEvents = hideDescend ? 'none' : 'auto';
+        }
+
+        const hideHeader = scrollTop >= sVoidTop - window.innerHeight * 0.25;
+        if (hideHeader !== lastHeaderHidden) {
+          lastHeaderHidden = hideHeader;
+          if (siteHeader) siteHeader.classList.toggle('is-hidden', hideHeader);
         }
 
         ensureGaugeRunning();
