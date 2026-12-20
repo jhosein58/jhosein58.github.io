@@ -126,19 +126,22 @@
     }
     .depth-tick-row {
       position: absolute;
+      top: 0;
       right: 0;
       display: flex;
       align-items: center;
       justify-content: flex-end;
       height: 1px;
+      width: 10px;
       transform-origin: right center;
       will-change: transform, opacity;
     }
     .depth-tick-line {
       height: 1px;
+      width: 10px;
       background: #FFFFFF;
       transform-origin: right center;
-      will-change: width;
+      will-change: transform;
     }
     .text-grad-mono {
       color: #FFFFFF;
@@ -943,6 +946,22 @@ main :: fn() {
       let targetDepthMeters = 0;
       let smoothDepthMeters = 0;
       let isInfiniteState = false;
+      let gaugeRafId = 0;
+      let gaugeHeightPx = 0;
+      let lastDepthText = '';
+      let lastPressureText = '';
+      let lastZoneText = '';
+      let lastDescendHidden = null;
+
+      function measureGauge() {
+        gaugeHeightPx = depthTicksContainer ? depthTicksContainer.clientHeight : 0;
+      }
+
+      function ensureGaugeRunning() {
+        if (!gaugeRafId) {
+          gaugeRafId = requestAnimationFrame(renderGauge);
+        }
+      }
 
       function syncScrollTargets() {
         const scrollTop = window.scrollY || document.documentElement.scrollTop;
@@ -957,6 +976,7 @@ main :: fn() {
           ? Math.min(Math.max((scrollTop - s0Top) / (abyssTop - s0Top), 0), 1)
           : 0;
 
+        let hideDescend = true;
         if (scrollTop <= sVoidTop) {
           isInfiniteState = false;
 
@@ -974,73 +994,91 @@ main :: fn() {
           }
           if (scrollTop < stages[0].el.offsetTop) currentDepth = 0;
           targetDepthMeters = currentDepth;
-
-          const hideDescend = scrollTop >= sVoidTop - 250;
-          if (descendLabel) {
-            descendLabel.style.opacity = hideDescend ? '0' : '1';
-          }
-          if (depthEndpoint) {
-            depthEndpoint.style.pointerEvents = hideDescend ? 'none' : 'auto';
-          }
+          hideDescend = scrollTop >= sVoidTop - 250;
         } else {
           const voidRatio = abyssTop > sVoidTop ? Math.min(Math.max((scrollTop - sVoidTop) / (abyssTop - sVoidTop), 0), 1) : 1;
           targetDepthMeters = -11000;
-          if (descendLabel) descendLabel.style.opacity = '0';
-          if (depthEndpoint) depthEndpoint.style.pointerEvents = 'none';
+          hideDescend = true;
           isInfiniteState = voidRatio >= 0.35;
         }
+
+        if (hideDescend !== lastDescendHidden) {
+          lastDescendHidden = hideDescend;
+          if (descendLabel) descendLabel.style.opacity = hideDescend ? '0' : '1';
+          if (depthEndpoint) depthEndpoint.style.pointerEvents = hideDescend ? 'none' : 'auto';
+        }
+
+        ensureGaugeRunning();
       }
 
       function renderGauge() {
+        gaugeRafId = 0;
+
         smoothGaugeRatio += (targetGaugeRatio - smoothGaugeRatio) * 0.16;
-        if (Math.abs(targetGaugeRatio - smoothGaugeRatio) < 0.0004) smoothGaugeRatio = targetGaugeRatio;
+        const ratioSettled = Math.abs(targetGaugeRatio - smoothGaugeRatio) < 0.0004;
+        if (ratioSettled) smoothGaugeRatio = targetGaugeRatio;
 
         smoothDepthMeters += (targetDepthMeters - smoothDepthMeters) * 0.18;
-        if (Math.abs(targetDepthMeters - smoothDepthMeters) < 0.5) smoothDepthMeters = targetDepthMeters;
+        const depthSettled = Math.abs(targetDepthMeters - smoothDepthMeters) < 0.5;
+        if (depthSettled) smoothDepthMeters = targetDepthMeters;
 
-        const roundedDepth = Math.round(smoothDepthMeters);
-        const atm = (1 + Math.abs(roundedDepth) * 0.1).toFixed(1);
-
-        if (isInfiniteState) {
-          if (depthDisplay) depthDisplay.textContent = '-∞';
-          if (pressureDisplay) pressureDisplay.textContent = '∞ ATM';
-          if (zoneDisplay) zoneDisplay.textContent = 'THE ABYSS';
-        } else {
-          if (depthDisplay) depthDisplay.textContent = roundedDepth.toLocaleString('en-US') + 'm';
-          if (pressureDisplay) pressureDisplay.textContent = atm + ' ATM';
-          if (zoneDisplay) zoneDisplay.textContent = getZoneName(roundedDepth);
+        if (!gaugeHeightPx && depthTicksContainer) {
+          gaugeHeightPx = depthTicksContainer.clientHeight;
         }
 
-        const phase = smoothGaugeRatio * totalTicks;
-        const baseFloor = Math.floor(phase) - halfWindow;
+        if (gaugeHeightPx > 0) {
+          const roundedDepth = Math.round(smoothDepthMeters);
+          const nextDepthText = isInfiniteState ? '-∞' : roundedDepth.toLocaleString('en-US') + 'm';
+          const nextPressureText = isInfiniteState ? '∞ ATM' : (1 + Math.abs(roundedDepth) * 0.1).toFixed(1) + ' ATM';
+          const nextZoneText = isInfiniteState ? 'THE ABYSS' : getZoneName(roundedDepth);
 
-        for (let i = 0; i < tickItems.length; i++) {
-          const item = tickItems[i];
-          const tickIndex = baseFloor + item.slot;
-          const offset = tickIndex - phase;
-
-          if (tickIndex < 0 || tickIndex > totalTicks || offset < -halfWindow || offset > halfWindow) {
-            item.row.style.opacity = '0';
-            continue;
+          if (depthDisplay && nextDepthText !== lastDepthText) {
+            lastDepthText = nextDepthText;
+            depthDisplay.textContent = nextDepthText;
+          }
+          if (pressureDisplay && nextPressureText !== lastPressureText) {
+            lastPressureText = nextPressureText;
+            pressureDisplay.textContent = nextPressureText;
+          }
+          if (zoneDisplay && nextZoneText !== lastZoneText) {
+            lastZoneText = nextZoneText;
+            zoneDisplay.textContent = nextZoneText;
           }
 
-          const d = offset / halfWindow;
-          const theta = d * (Math.PI * 0.47);
-          const cosT = Math.max(0.04, Math.cos(theta));
-          const yPercent = 50 + Math.sin(theta) * 50;
+          const phase = smoothGaugeRatio * totalTicks;
+          const baseFloor = Math.floor(phase) - halfWindow;
+          const halfH = gaugeHeightPx * 0.5;
 
-          const tier = tickIndex % 6 === 0 ? 2 : (tickIndex % 3 === 0 ? 1 : 0);
-          const baseWidth = tier === 2 ? 10 : (tier === 1 ? 6 : 3);
-          const projWidth = baseWidth * (0.35 + 0.65 * cosT);
-          const baseAlpha = tier === 2 ? 0.88 : (tier === 1 ? 0.45 : 0.22);
-          const projAlpha = baseAlpha * Math.pow(cosT, 1.5);
+          for (let i = 0; i < tickItems.length; i++) {
+            const item = tickItems[i];
+            const tickIndex = baseFloor + item.slot;
+            const offset = tickIndex - phase;
 
-          item.row.style.top = yPercent.toFixed(3) + '%';
-          item.row.style.opacity = projAlpha.toFixed(3);
-          item.line.style.width = projWidth.toFixed(2) + 'px';
+            if (tickIndex < 0 || tickIndex > totalTicks || offset < -halfWindow || offset > halfWindow) {
+              item.row.style.opacity = '0';
+              continue;
+            }
+
+            const d = offset / halfWindow;
+            const theta = d * (Math.PI * 0.47);
+            const cosT = Math.max(0.04, Math.cos(theta));
+            const yPx = halfH + Math.sin(theta) * halfH;
+
+            const tier = tickIndex % 6 === 0 ? 2 : (tickIndex % 3 === 0 ? 1 : 0);
+            const baseWidth = tier === 2 ? 10 : (tier === 1 ? 6 : 3);
+            const projWidth = baseWidth * (0.35 + 0.65 * cosT);
+            const baseAlpha = tier === 2 ? 0.88 : (tier === 1 ? 0.45 : 0.22);
+            const projAlpha = baseAlpha * Math.pow(cosT, 1.5);
+
+            item.row.style.transform = 'translate3d(0,' + yPx.toFixed(2) + 'px,0)';
+            item.row.style.opacity = projAlpha.toFixed(3);
+            item.line.style.transform = 'scaleX(' + (projWidth * 0.1).toFixed(3) + ')';
+          }
         }
 
-        requestAnimationFrame(renderGauge);
+        if (!ratioSettled || !depthSettled) {
+          gaugeRafId = requestAnimationFrame(renderGauge);
+        }
       }
 
       if (depthEndpoint) {
@@ -1052,12 +1090,17 @@ main :: fn() {
         });
       }
 
+      function onGaugeResize() {
+        measureGauge();
+        syncScrollTargets();
+      }
+
       window.addEventListener('scroll', syncScrollTargets, { passive: true });
-      window.addEventListener('resize', syncScrollTargets);
-      window.addEventListener('orientationchange', syncScrollTargets);
-      window.addEventListener('load', syncScrollTargets);
+      window.addEventListener('resize', onGaugeResize);
+      window.addEventListener('orientationchange', onGaugeResize);
+      window.addEventListener('load', onGaugeResize);
+      measureGauge();
       syncScrollTargets();
-      requestAnimationFrame(renderGauge);
 
       const overscrollGlow = document.getElementById('android-overscroll-glow');
       const abyssCluster = document.getElementById('abyss-center-cluster');
@@ -1217,11 +1260,15 @@ main :: fn() {
             ? 'font-code text-[13px] sm:text-code-md text-primary whitespace-pre-wrap break-words'
             : 'font-code text-[13px] sm:text-code-md text-on-surface-variant whitespace-pre-wrap break-words';
           if (outTime) outTime.textContent = res.elapsed + ' ms';
+          updateTrackMetrics();
+          syncScrollTargets();
         } catch (err) {
           outBox.classList.remove('hidden');
           outText.textContent = 'Execution failed: ' + err.message;
           outText.className = 'font-code text-[13px] sm:text-code-md text-on-surface-variant whitespace-pre-wrap break-words';
           if (outTime) outTime.textContent = '';
+          updateTrackMetrics();
+          syncScrollTargets();
         } finally {
           if (btn) {
             btn.disabled = false;
@@ -1275,43 +1322,260 @@ main :: fn() {
       let binaryResizeTimer = null;
       let fieldState = null;
       let revealRafPending = false;
+      let lastDrawnKey = -1;
+      let lastCtaKey = -1;
+      let lastCtaVisible = null;
+      let cachedTrackTop = 0;
+      let cachedTrackSpan = 1;
 
       function easeOutCubic(t) {
-        return 1 - Math.pow(1 - t, 3);
+        const u = 1 - t;
+        return 1 - u * u * u;
       }
 
       function easeInOutQuad(t) {
-        return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        return t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) * (2 - 2 * t) * 0.5;
       }
 
       function clamp01(v) {
         return v < 0 ? 0 : (v > 1 ? 1 : v);
       }
 
-      function terrainHeight(px, py, morph) {
-        const nx = px * 0.0042;
-        const ny = py * 0.0042;
+      function updateTrackMetrics() {
+        if (!stageRevelationTrack) return;
+        cachedTrackTop = stageRevelationTrack.offsetTop;
+        cachedTrackSpan = Math.max(1, stageRevelationTrack.offsetHeight - window.innerHeight);
+      }
+
+      function buildGlyphSprites(dpr, cw) {
+        const fonts = [
+          '500 7.5px "Source Code Pro", monospace',
+          '600 8px "Source Code Pro", monospace',
+          '700 8.5px "Source Code Pro", monospace'
+        ];
+        const sw = Math.ceil(16 * dpr);
+        const sh = Math.ceil(16 * dpr);
+        const cxS = Math.floor(sw * 0.5);
+        const cyS = Math.floor(sh * 0.5);
+        const scratch = document.createElement('canvas');
+        scratch.width = sw;
+        scratch.height = sh;
+        const sCtx = scratch.getContext('2d', { willReadFrequently: true });
+        if (!sCtx) return null;
+
+        const sprites = new Array(12);
+        for (let f = 0; f < 3; f++) {
+          for (let b = 0; b < 2; b++) {
+            const ch = b ? '1' : '0';
+            for (let p = 0; p < 2; p++) {
+              sCtx.setTransform(1, 0, 0, 1, 0, 0);
+              sCtx.clearRect(0, 0, sw, sh);
+              sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              sCtx.font = fonts[f];
+              sCtx.textAlign = 'center';
+              sCtx.textBaseline = 'middle';
+              sCtx.fillStyle = '#FFFFFF';
+              sCtx.fillText(ch, (cxS + p * 0.5) / dpr, cyS / dpr);
+
+              const data = sCtx.getImageData(0, 0, sw, sh).data;
+              let count = 0;
+              for (let k = 3; k < data.length; k += 4) {
+                if (data[k] > 0) count++;
+              }
+
+              const off = new Int32Array(count);
+              const rx = new Int8Array(count);
+              const ry = new Int8Array(count);
+              const alpha = new Uint8Array(count);
+              let minX = 127;
+              let maxX = -128;
+              let minY = 127;
+              let maxY = -128;
+              let idx = 0;
+
+              for (let py = 0; py < sh; py++) {
+                const dy = py - cyS;
+                const rowBase = py * sw;
+                for (let px = 0; px < sw; px++) {
+                  const a = data[(rowBase + px) * 4 + 3];
+                  if (a > 0) {
+                    const dx = px - cxS;
+                    off[idx] = dy * cw + dx;
+                    rx[idx] = dx;
+                    ry[idx] = dy;
+                    alpha[idx] = a;
+                    if (dx < minX) minX = dx;
+                    if (dx > maxX) maxX = dx;
+                    if (dy < minY) minY = dy;
+                    if (dy > maxY) maxY = dy;
+                    idx++;
+                  }
+                }
+              }
+
+              sprites[(f * 2 + b) * 2 + p] = {
+                off: off,
+                rx: rx,
+                ry: ry,
+                alpha: alpha,
+                count: count,
+                minX: minX,
+                maxX: maxX,
+                minY: minY,
+                maxY: maxY
+              };
+            }
+          }
+        }
+        return sprites;
+      }
+
+      function computeTerrainArrays(state, morph, outElev, outLum, outShade) {
+        const { cols, rows, total, nxArr, nyArr, warpXArr, warpYArr, microArr, invSpanX, invSpanY, invSpanXEdge, invSpanYEdge } = state;
         const warp = easeInOutQuad(morph);
-        const wx = nx + warp * (0.55 * Math.sin(ny * 1.35 + 0.7) + 0.25 * Math.cos(nx * 2.1 - ny * 1.4));
-        const wy = ny + warp * (0.55 * Math.cos(nx * 1.25 - 0.4) + 0.25 * Math.sin(ny * 2.2 + nx * 1.3));
-
-        const swell = 0.5 + 0.5 * Math.sin(wx * 0.85 - wy * 1.15);
-        const ridge1 = 1 - Math.abs(Math.sin(wx * 1.65 + wy * 0.95));
-        const ridge2 = 1 - Math.abs(Math.cos(wx * 2.85 - wy * 2.35 + 1.1));
-        const micro = 0.5 + 0.5 * Math.sin(px * 0.018 + py * 0.014);
-
         const detail = clamp01((morph - 0.25) / 0.75);
-        const baseWave = swell * 0.55 + ridge1 * 0.45;
-        const fullTerrain = ridge1 * 0.48 + ridge2 * 0.26 + swell * 0.18 + micro * 0.08;
-        return baseWave * (1 - detail) + fullTerrain * detail;
+        const invDetail = 1 - detail;
+        const contourWeight = clamp01((morph - 0.32) / 0.68);
+        const contourFreq = 4.5 + 3.0 * morph;
+
+        for (let i = 0; i < total; i++) {
+          const wx = nxArr[i] + warp * warpXArr[i];
+          const wy = nyArr[i] + warp * warpYArr[i];
+          const swell = 0.5 + 0.5 * Math.sin(wx * 0.85 - wy * 1.15);
+          const s1 = Math.sin(wx * 1.65 + wy * 0.95);
+          const ridge1 = 1 - (s1 < 0 ? -s1 : s1);
+          if (detail > 0) {
+            const c2 = Math.cos(wx * 2.85 - wy * 2.35 + 1.1);
+            const ridge2 = 1 - (c2 < 0 ? -c2 : c2);
+            const baseWave = swell * 0.55 + ridge1 * 0.45;
+            const fullTerrain = ridge1 * 0.48 + ridge2 * 0.26 + swell * 0.18 + microArr[i];
+            outElev[i] = baseWave * invDetail + fullTerrain * detail;
+          } else {
+            outElev[i] = swell * 0.55 + ridge1 * 0.45;
+          }
+        }
+
+        const lastCol = cols - 1;
+        const lastRow = rows - 1;
+        for (let r = 0; r < rows; r++) {
+          const rowOff = r * cols;
+          const upOff = r > 0 ? rowOff - cols : rowOff;
+          const dnOff = r < lastRow ? rowOff + cols : rowOff;
+          const invSY = (r > 0 && r < lastRow) ? invSpanY : invSpanYEdge;
+
+          for (let c = 0; c < cols; c++) {
+            const i = rowOff + c;
+            const l = c > 0 ? i - 1 : i;
+            const ri = c < lastCol ? i + 1 : i;
+            const invSX = (c > 0 && c < lastCol) ? invSpanX : invSpanXEdge;
+
+            const dx = (outElev[ri] - outElev[l]) * invSX;
+            const dy = (outElev[dnOff + c] - outElev[upOff + c]) * invSY;
+            const elev = outElev[i];
+
+            let hs = 0.45 + (-dx * 0.72 - dy * 0.72) * 68;
+            if (hs < 0) hs = 0;
+            else if (hs > 1) hs = 1;
+
+            let contour = 0;
+            if (contourWeight > 0) {
+              const cp = (elev * contourFreq) % 1;
+              const dcp = (cp - 0.5) * 7.0;
+              contour = contourWeight * Math.exp(-(dcp * dcp)) * 0.44 * Math.pow(elev, 0.7);
+            }
+
+            const relief = Math.pow(elev, 1.55);
+            outLum[i] = 0.08 + relief * (0.32 + 0.68 * hs) + contour;
+            let crest = hs * 0.62 + elev * 0.48;
+            if (crest > 1) crest = 1;
+            outShade[i] = (165 + crest * 90 + 0.5) | 0;
+          }
+        }
+      }
+
+      function applyCtaState(ctaReveal) {
+        if (!abyssCtaGroup) return;
+        const cKey = Math.round(ctaReveal * 200);
+        if (cKey !== lastCtaKey) {
+          lastCtaKey = cKey;
+          abyssCtaGroup.style.opacity = ctaReveal.toFixed(3);
+          abyssCtaGroup.style.transform = 'translate3d(0,' + ((1 - ctaReveal) * 12).toFixed(1) + 'px,0)';
+        }
+        const visible = ctaReveal > 0.5;
+        if (visible !== lastCtaVisible) {
+          lastCtaVisible = visible;
+          abyssCtaGroup.style.pointerEvents = visible ? 'auto' : 'none';
+        }
+      }
+
+      function blitGlyph(bytes, cw, ch, basePix, ix, iy, sp, r, g, b, alpha255) {
+        const spCount = sp.count;
+        const spOff = sp.off;
+        const spAlpha = sp.alpha;
+        if (ix + sp.minX >= 0 && ix + sp.maxX < cw && iy + sp.minY >= 0 && iy + sp.maxY < ch) {
+          for (let k = 0; k < spCount; k++) {
+            const sa = (spAlpha[k] * alpha255 + 255) >> 8;
+            if (sa === 0) continue;
+            const bIdx = (basePix + spOff[k]) << 2;
+            const prevA = bytes[bIdx + 3];
+            if (prevA === 0) {
+              bytes[bIdx] = r;
+              bytes[bIdx + 1] = g;
+              bytes[bIdx + 2] = b;
+              bytes[bIdx + 3] = sa;
+            } else {
+              const invSa = 255 - sa;
+              const pa = (prevA * invSa + 127) / 255 | 0;
+              const outA = sa + pa;
+              if (outA > 0) {
+                bytes[bIdx] = (r * sa + bytes[bIdx] * pa) / outA | 0;
+                bytes[bIdx + 1] = (g * sa + bytes[bIdx + 1] * pa) / outA | 0;
+                bytes[bIdx + 2] = (b * sa + bytes[bIdx + 2] * pa) / outA | 0;
+                bytes[bIdx + 3] = outA;
+              }
+            }
+          }
+        } else {
+          const spRx = sp.rx;
+          const spRy = sp.ry;
+          for (let k = 0; k < spCount; k++) {
+            const sa = (spAlpha[k] * alpha255 + 255) >> 8;
+            if (sa === 0) continue;
+            const px = ix + spRx[k];
+            const py = iy + spRy[k];
+            if (px < 0 || px >= cw || py < 0 || py >= ch) continue;
+            const bIdx = (py * cw + px) << 2;
+            const prevA = bytes[bIdx + 3];
+            if (prevA === 0) {
+              bytes[bIdx] = r;
+              bytes[bIdx + 1] = g;
+              bytes[bIdx + 2] = b;
+              bytes[bIdx + 3] = sa;
+            } else {
+              const invSa = 255 - sa;
+              const pa = (prevA * invSa + 127) / 255 | 0;
+              const outA = sa + pa;
+              if (outA > 0) {
+                bytes[bIdx] = (r * sa + bytes[bIdx] * pa) / outA | 0;
+                bytes[bIdx + 1] = (g * sa + bytes[bIdx + 1] * pa) / outA | 0;
+                bytes[bIdx + 2] = (b * sa + bytes[bIdx + 2] * pa) / outA | 0;
+                bytes[bIdx + 3] = outA;
+              }
+            }
+          }
+        }
       }
 
       function drawAbyssBinaryFrame() {
         revealRafPending = false;
         if (!abyssBinaryCanvas || !fieldState) return;
-        const { w, h, dpr, maskData, maskTop, maskHeight, maskLeft, maskWidth } = fieldState;
-        const ctx = abyssBinaryCanvas.getContext('2d');
-        if (!ctx) return;
+        const state = fieldState;
+        const {
+          ctx, cw, ch, imgData, bytes, buf32, sprites,
+          total, bits, phases, cellIx, cellIy, cellBasePix,
+          hvFade, centerExp, wordMap, wR, wG, wB, wLight, wBevel, wOffset,
+          fullElev, fullLum, fullShade, workElev, workLum, workShade
+        } = state;
 
         const scrollTop = window.scrollY || document.documentElement.scrollTop;
         let voidClear = 1;
@@ -1319,12 +1583,10 @@ main :: fn() {
         let bgOpacity = 1;
         let wordReveal = 1;
         let ctaReveal = 1;
+        let p = 1;
 
         if (scrollTop > 2 && stageRevelationTrack) {
-          const trackTop = stageRevelationTrack.offsetTop;
-          const scrollSpan = Math.max(1, stageRevelationTrack.offsetHeight - window.innerHeight);
-          const p = clamp01((scrollTop - trackTop) / scrollSpan);
-
+          p = clamp01((scrollTop - cachedTrackTop) / cachedTrackSpan);
           voidClear = clamp01((p - 0.08) / 0.14);
           bgMorph = easeOutCubic(clamp01((p - 0.10) / 0.56));
           bgOpacity = easeInOutQuad(clamp01((p - 0.10) / 0.58));
@@ -1332,149 +1594,202 @@ main :: fn() {
           ctaReveal = easeOutCubic(clamp01((p - 0.76) / 0.24));
         }
 
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, w, h);
+        const pKey = (p * 1000) | 0;
+        if (pKey === lastDrawnKey) return;
+        lastDrawnKey = pKey;
+
+        applyCtaState(ctaReveal);
 
         if (voidClear <= 0.001 || bgOpacity <= 0.001) {
-          ctx.restore();
-          if (abyssCtaGroup) {
-            abyssCtaGroup.style.opacity = '0';
-            abyssCtaGroup.style.transform = 'translateY(12px)';
-            abyssCtaGroup.style.pointerEvents = 'none';
-          }
+          ctx.clearRect(0, 0, cw, ch);
           return;
         }
 
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        const useFull = bgMorph >= 0.999;
+        let elevArr;
+        let lumArr;
+        let shadeArr;
+        if (useFull) {
+          elevArr = fullElev;
+          lumArr = fullLum;
+          shadeArr = fullShade;
+        } else {
+          const mKey = (bgMorph * 128) | 0;
+          if (mKey !== state.lastMorphKey) {
+            state.lastMorphKey = mKey;
+            computeTerrainArrays(state, mKey / 128, workElev, workLum, workShade);
+          }
+          elevArr = workElev;
+          lumArr = workLum;
+          shadeArr = workShade;
+        }
 
-        const cellW = 6.5;
-        const cellH = 8;
-        const cx = w * 0.5;
-        const cy = h * 0.5;
-        const eps = 6;
-        const bgFont = '500 7.5px "Source Code Pro", monospace';
-        const midFont = '600 8px "Source Code Pro", monospace';
-        const fgFont = '700 8.5px "Source Code Pro", monospace';
-        let activeFont = '';
+        buf32.fill(0);
 
         const emergenceCutoff = (1 - voidClear) * 0.78;
-        const contourWeight = clamp01((bgMorph - 0.32) / 0.68);
+        const eclipseStrength = 0.45 * wordReveal;
+        const wordActive = wordReveal > 0.002 && state.hasWord;
+        const wordScale = wordReveal * 1.28;
 
-        for (let row = 0, y = 4; y < h - 4; row++, y += cellH) {
-          const edgeY = Math.sin(Math.min(1, Math.max(0, y / h)) * Math.PI);
-          const vFade = Math.pow(edgeY, 0.35);
+        for (let i = 0; i < total; i++) {
+          const elev = elevArr[i];
+          let bgAlpha = 0;
+          if (elev >= emergenceCutoff) {
+            let a = lumArr[i] * hvFade[i] * (1 - eclipseStrength * centerExp[i]);
+            if (a > 0.78) a = 0.78;
+            bgAlpha = a * bgOpacity;
+          }
+          const bgShade = shadeArr[i];
+          const bitPhase = (bits[i] << 1) + phases[i];
 
-          for (let col = 0, x = 4; x < w - 4; col++, x += cellW) {
-            const hash = ((col * 73856093 ^ row * 19349663) >>> 0) % 100;
-            const bit = (hash & 1) ? '1' : '0';
-
-            const edgeX = Math.sin(Math.min(1, Math.max(0, x / w)) * Math.PI);
-            const hFade = Math.pow(edgeX, 0.22);
-
-            const elev = terrainHeight(x, y, bgMorph);
-            const dx = (terrainHeight(x + eps, y, bgMorph) - terrainHeight(x - eps, y, bgMorph)) / (2 * eps);
-            const dy = (terrainHeight(x, y + eps, bgMorph) - terrainHeight(x, y - eps, bgMorph)) / (2 * eps);
-
-            const hillshade = Math.max(0, Math.min(1, 0.45 + (-dx * 0.72 - dy * 0.72) * 68));
-            const contourPhase = (elev * (4.5 + 3.0 * bgMorph)) % 1;
-            const contour = contourWeight * Math.exp(-Math.pow((contourPhase - 0.5) * 7.0, 2)) * 0.44 * Math.pow(elev, 0.7);
-
-            const distCenter = Math.hypot((x - cx) * 0.42, (y - cy) * 0.85);
-            const centerEclipse = 1 - (0.45 * wordReveal) * Math.exp(-Math.pow(distCenter / 240, 1.8));
-
-            const relief = Math.pow(elev, 1.55);
-            const lum = 0.08 + relief * (0.32 + 0.68 * hillshade) + contour;
-            const bgAlpha = elev < emergenceCutoff ? 0 : Math.min(0.78, lum * vFade * hFade * centerEclipse * 0.85) * bgOpacity;
-            const crest = Math.min(1, hillshade * 0.62 + elev * 0.48);
-            const bgShade = Math.round(165 + crest * 90);
-
-            let maskAlpha = 0;
-            if (maskData && wordReveal > 0.002) {
-              const px = Math.min(w - 1, Math.max(0, Math.round(x)));
-              const py = Math.min(h - 1, Math.max(0, Math.round(y)));
-              maskAlpha = maskData[(py * w + px) * 4 + 3] / 255;
-            }
-
-            if (maskAlpha > 0.08 && wordReveal > 0.002) {
-              const u = Math.min(1, Math.max(0, (x - maskLeft) / maskWidth));
-              const v = Math.min(1, Math.max(0, (y - maskTop) / maskHeight));
-
-              const vLight = 1.0 - Math.pow(v, 1.15) * 0.28;
-              const brCorner = Math.pow(u, 1.25) * Math.pow(v, 1.1);
-              const brFalloff = 1.0 - brCorner * 0.56;
-              const tlKey = 0.14 * Math.exp(-(Math.pow((u - 0.16) * 1.15, 2) + Math.pow((v - 0.15) * 1.35, 2)));
-              const caustic = 0.94 + 0.06 * Math.sin(u * 8.5 - v * 3.5);
-
-              const bevel = Math.min(1, 0.24 + Math.pow(maskAlpha, 1.15) * 0.86);
-              const wordLight = Math.min(1, bevel * (vLight * brFalloff * caustic + tlKey));
-
-              const shadowMix = Math.min(1, v * 0.42 + brCorner * 0.72);
-              const wr = 255 - shadowMix * 135;
-              const wg = 255 - shadowMix * 124;
-              const wb = 255 - shadowMix * 105;
-
-              const tWord = clamp01((wordReveal * 1.28) - (1 - maskAlpha) * 0.28);
-              const r = Math.round(bgShade + (wr - bgShade) * tWord);
-              const g = Math.round(bgShade + (wg - bgShade) * tWord);
-              const b = Math.round(bgShade + (wb - bgShade) * tWord);
-              const a = bgAlpha + (wordLight - bgAlpha) * tWord;
-
-              if (a > 0.025) {
-                const targetFont = tWord > 0.45 ? (bevel > 0.65 ? fgFont : (bevel > 0.42 ? midFont : bgFont)) : bgFont;
-                if (activeFont !== targetFont) {
-                  ctx.font = targetFont;
-                  activeFont = targetFont;
+          if (wordActive) {
+            const wi = wordMap[i];
+            if (wi !== -1) {
+              let tWord = wordScale - wOffset[wi];
+              if (tWord > 0) {
+                if (tWord > 1) tWord = 1;
+                const invT = 1 - tWord;
+                const a = bgAlpha * invT + wLight[wi] * tWord;
+                if (a > 0.025) {
+                  const r = (bgShade * invT + wR[wi] * tWord + 0.5) | 0;
+                  const g = (bgShade * invT + wG[wi] * tWord + 0.5) | 0;
+                  const b = (bgShade * invT + wB[wi] * tWord + 0.5) | 0;
+                  const fontId = tWord > 0.45 ? wBevel[wi] : 0;
+                  const alpha255 = (a * 255 + 0.5) | 0;
+                  blitGlyph(bytes, cw, ch, cellBasePix[i], cellIx[i], cellIy[i], sprites[(fontId << 2) + bitPhase], r, g, b, alpha255 > 255 ? 255 : alpha255);
                 }
-                ctx.fillStyle = 'rgba(' + r + ', ' + g + ', ' + b + ', ' + a.toFixed(3) + ')';
-                ctx.fillText(bit, x, y);
+                continue;
               }
-              continue;
             }
+          }
 
-            if (bgAlpha > 0.025) {
-              if (activeFont !== bgFont) {
-                ctx.font = bgFont;
-                activeFont = bgFont;
-              }
-              ctx.fillStyle = 'rgba(' + bgShade + ', ' + bgShade + ', ' + bgShade + ', ' + bgAlpha.toFixed(3) + ')';
-              ctx.fillText(bit, x, y);
-            }
+          if (bgAlpha > 0.025) {
+            const alpha255 = (bgAlpha * 255 + 0.5) | 0;
+            blitGlyph(bytes, cw, ch, cellBasePix[i], cellIx[i], cellIy[i], sprites[bitPhase], bgShade, bgShade, bgShade, alpha255 > 255 ? 255 : alpha255);
           }
         }
 
-        ctx.restore();
-
-        if (abyssCtaGroup) {
-          abyssCtaGroup.style.opacity = ctaReveal.toFixed(3);
-          abyssCtaGroup.style.transform = 'translateY(' + ((1 - ctaReveal) * 12).toFixed(1) + 'px)';
-          abyssCtaGroup.style.pointerEvents = ctaReveal > 0.5 ? 'auto' : 'none';
-        }
+        ctx.putImageData(imgData, 0, 0);
       }
 
       function scheduleRevealComposite() {
-        if (!revealRafPending) {
-          revealRafPending = true;
-          requestAnimationFrame(drawAbyssBinaryFrame);
+        if (!fieldState || revealRafPending) return;
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        if (lastDrawnKey === 0 && stageRevelationTrack && scrollTop + window.innerHeight < cachedTrackTop - 80) {
+          return;
         }
+        revealRafPending = true;
+        requestAnimationFrame(drawAbyssBinaryFrame);
       }
 
       function renderAbyssBinaryField() {
         if (!abyssBinaryCanvas) return;
+        updateTrackMetrics();
+
         const rect = abyssBinaryCanvas.getBoundingClientRect();
         const w = Math.max(1, Math.round(rect.width));
         const h = Math.max(1, Math.round(rect.height));
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cw = Math.max(1, Math.round(w * dpr));
+        const ch = Math.max(1, Math.round(h * dpr));
 
-        abyssBinaryCanvas.width = w * dpr;
-        abyssBinaryCanvas.height = h * dpr;
+        abyssBinaryCanvas.width = cw;
+        abyssBinaryCanvas.height = ch;
 
-        let maskData = null;
-        let maskTop = h * 0.35;
-        let maskHeight = 120;
-        let maskLeft = w * 0.15;
-        let maskWidth = w * 0.7;
+        const ctx = abyssBinaryCanvas.getContext('2d');
+        if (!ctx) return;
+
+        const sprites = buildGlyphSprites(dpr, cw);
+        if (!sprites) return;
+
+        const imgData = ctx.createImageData(cw, ch);
+        const bytes = imgData.data;
+        const buf32 = new Uint32Array(bytes.buffer);
+
+        const cellW = 6.5;
+        const cellH = 8;
+        const cols = Math.max(0, Math.ceil((w - 8) / cellW));
+        const rows = Math.max(0, Math.ceil((h - 8) / cellH));
+        const total = cols * rows;
+
+        const bits = new Uint8Array(total);
+        const phases = new Uint8Array(total);
+        const cellIx = new Int32Array(total);
+        const cellIy = new Int32Array(total);
+        const cellBasePix = new Int32Array(total);
+        const hvFade = new Float32Array(total);
+        const centerExp = new Float32Array(total);
+        const nxArr = new Float32Array(total);
+        const nyArr = new Float32Array(total);
+        const warpXArr = new Float32Array(total);
+        const warpYArr = new Float32Array(total);
+        const microArr = new Float32Array(total);
+        const wordMap = new Int32Array(total);
+        wordMap.fill(-1);
+
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+
+        const hFades = new Float32Array(cols);
+        const colTx = new Float32Array(cols);
+        for (let c = 0; c < cols; c++) {
+          const x = 4 + c * cellW;
+          const edgeX = Math.sin(clamp01(x / w) * Math.PI);
+          hFades[c] = Math.pow(edgeX, 0.22);
+          colTx[c] = x * dpr;
+        }
+
+        for (let r = 0; r < rows; r++) {
+          const y = 4 + r * cellH;
+          const edgeY = Math.sin(clamp01(y / h) * Math.PI);
+          const vFade = Math.pow(edgeY, 0.35) * 0.85;
+          const ny = y * 0.0042;
+          const iy = Math.round(y * dpr);
+          const rowPix = iy * cw;
+          const dyC = (y - cy) * 0.85;
+          const rowOff = r * cols;
+          const sinNy = Math.sin(ny * 1.35 + 0.7) * 0.55;
+          const sinNy2 = ny * 2.2;
+
+          for (let c = 0; c < cols; c++) {
+            const x = 4 + c * cellW;
+            const i = rowOff + c;
+            const hash = ((c * 73856093 ^ r * 19349663) >>> 0) % 100;
+            bits[i] = hash & 1;
+
+            const tx = colTx[c];
+            let ix = Math.floor(tx);
+            const ph = Math.round((tx - ix) * 2);
+            if (ph === 2) {
+              ix += 1;
+              phases[i] = 0;
+            } else {
+              phases[i] = ph;
+            }
+            cellIx[i] = ix;
+            cellIy[i] = iy;
+            cellBasePix[i] = rowPix + ix;
+
+            hvFade[i] = vFade * hFades[c];
+            const distCenter = Math.hypot((x - cx) * 0.42, dyC);
+            centerExp[i] = Math.exp(-Math.pow(distCenter / 240, 1.8));
+
+            const nx = x * 0.0042;
+            nxArr[i] = nx;
+            nyArr[i] = ny;
+            warpXArr[i] = sinNy + 0.25 * Math.cos(nx * 2.1 - ny * 1.4);
+            warpYArr[i] = 0.55 * Math.cos(nx * 1.25 - 0.4) + 0.25 * Math.sin(sinNy2 + nx * 1.3);
+            microArr[i] = (0.5 + 0.5 * Math.sin(x * 0.018 + y * 0.014)) * 0.08;
+          }
+        }
+
+        let wR = null;
+        let wG = null;
+        let wB = null;
+        let wLight = null;
+        let wBevel = null;
+        let wOffset = null;
+        let hasWord = false;
 
         if (abyssWordmarkEl && w > 0 && h > 0) {
           const svgEl = abyssWordmarkEl.querySelector('svg');
@@ -1493,13 +1808,13 @@ main :: fn() {
               const sw = svgRect.width;
               const sh = svgRect.height;
 
-              maskTop = hasText ? Math.min(sy, textRect.top - rect.top) : sy;
+              const maskTop = hasText ? Math.min(sy, textRect.top - rect.top) : sy;
               const maskBottom = hasText ? Math.max(sy + sh, textRect.bottom - rect.top) : sy + sh;
-              maskHeight = Math.max(1, maskBottom - maskTop);
+              const maskHeight = Math.max(1, maskBottom - maskTop);
 
-              maskLeft = hasText ? Math.min(sx, textRect.left - rect.left) : sx;
+              const maskLeft = hasText ? Math.min(sx, textRect.left - rect.left) : sx;
               const maskRight = hasText ? Math.max(sx + sw, textRect.right - rect.left) : sx + sw;
-              maskWidth = Math.max(1, maskRight - maskLeft);
+              const maskWidth = Math.max(1, maskRight - maskLeft);
 
               const blurPx = Math.max(1.8, Math.min(4.5, maskHeight * 0.02));
               if ('filter' in mCtx) {
@@ -1540,12 +1855,92 @@ main :: fn() {
                 mCtx.filter = 'none';
               }
 
-              maskData = mCtx.getImageData(0, 0, w, h).data;
+              const maskData = mCtx.getImageData(0, 0, w, h).data;
+              let wCount = 0;
+              for (let r = 0; r < rows; r++) {
+                const py = Math.min(h - 1, Math.max(0, Math.round(4 + r * cellH)));
+                const rowOff = r * cols;
+                for (let c = 0; c < cols; c++) {
+                  const px = Math.min(w - 1, Math.max(0, Math.round(4 + c * cellW)));
+                  if (maskData[(py * w + px) * 4 + 3] > 20) {
+                    wordMap[rowOff + c] = wCount++;
+                  }
+                }
+              }
+
+              if (wCount > 0) {
+                hasWord = true;
+                wR = new Float32Array(wCount);
+                wG = new Float32Array(wCount);
+                wB = new Float32Array(wCount);
+                wLight = new Float32Array(wCount);
+                wBevel = new Uint8Array(wCount);
+                wOffset = new Float32Array(wCount);
+
+                for (let r = 0; r < rows; r++) {
+                  const y = 4 + r * cellH;
+                  const py = Math.min(h - 1, Math.max(0, Math.round(y)));
+                  const v = clamp01((y - maskTop) / maskHeight);
+                  const vLight = 1.0 - Math.pow(v, 1.15) * 0.28;
+                  const vPow = Math.pow(v, 1.1);
+                  const vKey = Math.pow((v - 0.15) * 1.35, 2);
+                  const vSin = v * 3.5;
+                  const vShadow = v * 0.42;
+                  const rowOff = r * cols;
+
+                  for (let c = 0; c < cols; c++) {
+                    const wi = wordMap[rowOff + c];
+                    if (wi === -1) continue;
+                    const x = 4 + c * cellW;
+                    const px = Math.min(w - 1, Math.max(0, Math.round(x)));
+                    const maskAlpha = maskData[(py * w + px) * 4 + 3] / 255;
+
+                    const u = clamp01((x - maskLeft) / maskWidth);
+                    const brCorner = Math.pow(u, 1.25) * vPow;
+                    const brFalloff = 1.0 - brCorner * 0.56;
+                    const tlKey = 0.14 * Math.exp(-(Math.pow((u - 0.16) * 1.15, 2) + vKey));
+                    const caustic = 0.94 + 0.06 * Math.sin(u * 8.5 - vSin);
+
+                    const bevel = Math.min(1, 0.24 + Math.pow(maskAlpha, 1.15) * 0.86);
+                    wLight[wi] = Math.min(1, bevel * (vLight * brFalloff * caustic + tlKey));
+
+                    const shadowMix = Math.min(1, vShadow + brCorner * 0.72);
+                    wR[wi] = 255 - shadowMix * 135;
+                    wG[wi] = 255 - shadowMix * 124;
+                    wB[wi] = 255 - shadowMix * 105;
+                    wBevel[wi] = bevel > 0.65 ? 2 : (bevel > 0.42 ? 1 : 0);
+                    wOffset[wi] = (1 - maskAlpha) * 0.28;
+                  }
+                }
+              }
             }
           }
         }
 
-        fieldState = { w, h, dpr, maskData, maskTop, maskHeight, maskLeft, maskWidth };
+        const fullElev = new Float32Array(total);
+        const fullLum = new Float32Array(total);
+        const fullShade = new Uint8Array(total);
+        const workElev = new Float32Array(total);
+        const workLum = new Float32Array(total);
+        const workShade = new Uint8Array(total);
+
+        fieldState = {
+          ctx, cw, ch, imgData, bytes, buf32, sprites,
+          cols, rows, total, bits, phases, cellIx, cellIy, cellBasePix,
+          hvFade, centerExp, nxArr, nyArr, warpXArr, warpYArr, microArr,
+          invSpanX: 1 / (2 * cellW),
+          invSpanY: 1 / (2 * cellH),
+          invSpanXEdge: 1 / cellW,
+          invSpanYEdge: 1 / cellH,
+          wordMap, wR, wG, wB, wLight, wBevel, wOffset, hasWord,
+          fullElev, fullLum, fullShade, workElev, workLum, workShade,
+          lastMorphKey: -1
+        };
+
+        computeTerrainArrays(fieldState, 1, fullElev, fullLum, fullShade);
+        lastDrawnKey = -1;
+        lastCtaKey = -1;
+        lastCtaVisible = null;
         drawAbyssBinaryFrame();
       }
 
@@ -1558,6 +1953,7 @@ main :: fn() {
       window.addEventListener('scroll', scheduleRevealComposite, { passive: true });
       window.addEventListener('resize', scheduleBinaryFieldRender);
       window.addEventListener('orientationchange', scheduleBinaryFieldRender);
+      window.addEventListener('load', updateTrackMetrics);
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(renderAbyssBinaryField);
       }
