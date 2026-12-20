@@ -69,7 +69,7 @@
   }
 
   const AbyssEnv = {
-    wasmPath: 'playground/abyssc.wasm?v=0.35.0',
+    wasmPath: 'playground/abyssc.wasm?v=0.36.0',
     wasmModule: null,
     loadPromise: null,
     encoder: new TextEncoder(),

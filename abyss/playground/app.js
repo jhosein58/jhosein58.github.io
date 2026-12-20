@@ -8,7 +8,7 @@
 `;
 
     AbyssEnv.configure({
-        wasmPath: "abyssc.wasm?v=0.35.0"
+        wasmPath: "abyssc.wasm?v=0.36.0"
     });
 
     const editor = document.getElementById("code-editor");
