@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SONAR — ABYSS Pod Registry</title>
+  <meta name="description" content="Official pod registry index for the Abyss programming language and Sonar package manager." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1254 1254'%3E%3Cpolygon points='550.0,313.5 702.0,313.5 975.0,939.5 820.0,939.5 626.0,468.0 425.0,939.5 270.0,939.5' fill='%23FFFFFF'/%3E%3Ccircle cx='626.0' cy='745.0' r='70.0' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com?plugins=container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#FFFFFF',
+            'on-primary': '#000000',
+            'primary-container': '#E5E5E5',
+            'on-primary-container': '#000000',
+            'secondary': '#D4D4D4',
+            'on-secondary': '#000000',
+            'secondary-container': '#1A1A1A',
+            'on-secondary-container': '#E5E5E5',
+            'tertiary': '#A3A3A3',
+            'on-tertiary': '#000000',
+            'error': '#FFFFFF',
+            'on-error': '#000000',
+            'background': '#000000',
+            'on-background': '#E5E5E5',
+            'surface': '#000000',
+            'surface-container-lowest': '#000000',
+            'surface-container-low': '#050505',
+            'surface-container': '#0A0A0A',
+            'surface-container-high': '#121212',
+            'surface-container-highest': '#1A1A1A',
+            'on-surface': '#E5E5E5',
+            'on-surface-variant': '#9E9E9E',
+            'outline': '#737373',
+            'outline-variant': '#1F1F1F',
+            'inverse-surface': '#FFFFFF',
+            'inverse-on-surface': '#000000'
+          },
+          borderRadius: {
+            'none': '0px',
+            'sm': '6px',
+            'DEFAULT': '10px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '20px',
+            'full': '9999px'
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '96px',
+            'stratum': '160px',
+            'page-margin': '32px'
+          },
+          fontFamily: {
+            'display': ['"Syne"', 'sans-serif'],
+            'headline': ['"Syne"', 'sans-serif'],
+            'title': ['"Syne"', 'sans-serif'],
+            'body': ['"Recursive"', 'sans-serif'],
+            'label': ['"Syne"', 'sans-serif'],
+            'code': ['"Source Code Pro"', 'monospace']
+          },
+          fontSize: {
+            'display-lg': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '700' }],
+            'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '700' }],
+            'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '700' }],
+            'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+            'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+            'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '400' }],
+            'code-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }]
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+            'stratum-enter': '280ms'
+          },
+          transitionDelay: {
+            'state-change': '0ms',
+            'stratum-enter': '0ms'
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'stratum-enter': 'cubic-bezier(0.2, 0, 0, 1)'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Recursive:wght@400;500;600&family=Source+Code+Pro:wght@400;500;600;700&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    html {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      background-color: #000000;
+    }
+    html::-webkit-scrollbar {
+      display: none;
+    }
+    .text-grad-mono {
+      color: #FFFFFF;
+      -webkit-mask-image: linear-gradient(180deg, #000000 35%, rgba(0, 0, 0, 0.38) 100%);
+      mask-image: linear-gradient(180deg, #000000 35%, rgba(0, 0, 0, 0.38) 100%);
+    }
+    .search-hairline {
+      position: relative;
+    }
+    .search-hairline::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.01) 100%);
+      transition: background 0.22s ease, opacity 0.22s ease;
+    }
+    .search-hairline:focus-within::after {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.24) 60%, rgba(255, 255, 255, 0.03) 100%);
+    }
+    .sonar-search-field {
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      outline: none;
+    }
+    .sonar-search-field:focus {
+      outline: none;
+      box-shadow: none;
+    }
+    .sonar-search-field::-webkit-search-cancel-button,
+    .sonar-search-field::-webkit-search-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+      display: none;
+    }
+    .sonar-pod-slab {
+      position: relative;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background:
+        linear-gradient(180deg, rgba(8, 8, 8, 0.84) 0%, rgba(4, 4, 4, 0.92) 100%) padding-box,
+        linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0.015) 100%) border-box;
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      box-shadow:
+        0 20px 52px -10px rgba(0, 0, 0, 0.96),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      transform-origin: center center;
+      will-change: transform, opacity, filter;
+      transition: background 0.22s ease, box-shadow 0.22s ease;
+    }
+    .sonar-pod-slab:hover {
+      background:
+        linear-gradient(180deg, rgba(11, 11, 11, 0.88) 0%, rgba(5, 5, 5, 0.94) 100%) padding-box,
+        linear-gradient(135deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.03) 100%) border-box;
+      box-shadow:
+        0 24px 60px -8px rgba(0, 0, 0, 1),
+        0 0 22px rgba(255, 255, 255, 0.025),
+        inset 0 1px 0 rgba(255, 255, 255, 0.11);
+    }
+    .pod-scroll-viewport {
+      max-height: min(62vh, 560px);
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .pod-scroll-viewport::-webkit-scrollbar {
+      display: none;
+    }
+    .sonar-skeleton {
+      background: linear-gradient(90deg, #0B0B0B 25%, #161616 50%, #0B0B0B 75%);
+      background-size: 200% 100%;
+      animation: sonar-shimmer 1.4s ease-in-out infinite;
+    }
+    @keyframes sonar-shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen min-h-[100dvh] antialiased selection:bg-primary selection:text-on-primary">
+
+  <header class="fixed top-0 left-0 right-0 z-30 bg-background/85 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-gutter-lg md:px-gutter-xl h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-gutter-md">
+      <a href="/abyss/" class="flex items-center shrink-0 text-primary hover:text-primary-container transition-colors duration-state-change" aria-label="ABYSS Home">
+        <svg class="h-5 sm:h-6 w-auto block" viewBox="230 250 2850 740" aria-hidden="true">
+          <g fill="currentColor">
+            <polygon points="550.0,313.5 702.0,313.5 975.0,939.5 820.0,939.5 626.0,468.0 425.0,939.5 270.0,939.5"></polygon>
+            <circle cx="626.0" cy="745.0" r="70.0"></circle>
+            <text x="1060" y="939.5" font-family="'Syne', sans-serif" font-size="680" font-weight="700" letter-spacing="18">BYSS</text>
+          </g>
+        </svg>
+      </a>
+      <nav aria-label="Primary navigation" class="flex items-center gap-3 sm:gap-gutter-lg">
+        <a href="/abyss/docs/" class="font-code text-[11px] sm:text-label-sm text-on-surface hover:text-primary transition-colors duration-state-change">Docs</a>
+        <a href="/abyss/playground/" class="font-code text-[11px] sm:text-label-sm text-on-surface hover:text-primary transition-colors duration-state-change">Playground</a>
+        <a href="https://github.com/abysslang/abyss" target="_blank" rel="noopener noreferrer" aria-label="ABYSS GitHub" class="inline-flex items-center gap-1.5 font-code text-[11px] sm:text-label-sm text-on-surface hover:text-primary transition-colors duration-state-change">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path>
+          </svg>
+          <span class="hidden sm:inline">GitHub</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <canvas id="sonar-ascii-bg" class="pointer-events-none fixed inset-0 z-0 w-full h-full block" aria-hidden="true"></canvas>
+
+  <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-gutter-lg md:px-gutter-xl pt-28 sm:pt-32 pb-section">
+
+    <section class="relative z-10 flex flex-col gap-gutter-lg pb-8 sm:pb-gutter-xl">
+      <div class="flex flex-col gap-gutter-sm">
+        <span class="font-code text-[11px] sm:text-label-sm tracking-widest text-on-surface-variant uppercase">Registry &bull; Native Pods</span>
+        <h1 class="font-display text-display-md-mobile sm:text-display-md md:text-display-lg text-grad-mono">
+          Sonar.
+        </h1>
+        <p class="font-body text-body-md sm:text-body-lg text-on-surface-variant max-w-prose text-pretty">
+          Discover and inspect native ABYSS pods from the live index.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-gutter-md pt-gutter-sm">
+        <div class="search-hairline relative flex items-center gap-3">
+          <svg class="w-4 h-4 shrink-0 text-on-surface-variant" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle cx="8" cy="8" r="1.5" fill="currentColor" stroke="none"></circle>
+            <circle cx="8" cy="8" r="4.2" stroke-width="1" stroke-opacity="0.7"></circle>
+            <circle cx="8" cy="8" r="7" stroke-width="1" stroke-opacity="0.35" stroke-dasharray="2 2"></circle>
+          </svg>
+          <input id="sonar-search-input" type="text" inputmode="search" placeholder="Ping pods by name or description..." aria-label="Search pods" autocomplete="off" spellcheck="false" class="sonar-search-field flex-1 min-w-0 py-3 text-primary placeholder:text-on-surface-variant font-code text-[13px] sm:text-code-md" />
+          <button id="sonar-search-clear" type="button" aria-label="Clear search" class="hidden inline-flex items-center justify-center w-6 h-6 rounded-sm text-outline hover:text-primary transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+          </button>
+          <kbd id="sonar-search-kbd" class="hidden sm:inline-block pointer-events-none font-code text-[10px] text-outline border border-outline-variant rounded px-1.5 leading-[17px] shrink-0">/</kbd>
+          <span class="font-code text-[11px] sm:text-label-sm text-on-surface-variant tabular-nums shrink-0 pl-1" id="pod-count-telemetry">—</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="relative z-10" aria-label="Indexed pods">
+      <div id="pod-scroll-viewport" class="pod-scroll-viewport relative overflow-y-auto -mx-2 px-2 pt-1 pb-10">
+        <div id="pod-loading" class="flex flex-col gap-3" aria-live="polite" aria-busy="true">
+          <div class="sonar-pod-slab px-5 sm:px-gutter-lg py-gutter-md flex flex-col gap-2.5">
+            <div class="flex items-baseline gap-3">
+              <div class="sonar-skeleton h-6 w-28 rounded-sm"></div>
+              <div class="sonar-skeleton h-3.5 w-12 rounded-sm"></div>
+            </div>
+            <div class="sonar-skeleton h-4 w-3/4 max-w-md rounded-sm"></div>
+          </div>
+          <div class="sonar-pod-slab px-5 sm:px-gutter-lg py-gutter-md flex flex-col gap-2.5 opacity-60">
+            <div class="flex items-baseline gap-3">
+              <div class="sonar-skeleton h-6 w-24 rounded-sm"></div>
+              <div class="sonar-skeleton h-3.5 w-10 rounded-sm"></div>
+            </div>
+            <div class="sonar-skeleton h-4 w-2/3 max-w-sm rounded-sm"></div>
+          </div>
+        </div>
+
+        <div id="pod-grid" class="hidden flex flex-col gap-3"></div>
+
+        <div id="pod-empty-state" class="hidden py-12 text-center">
+          <p id="pod-empty-text" class="font-code text-label-sm text-on-surface-variant">No pods matched your query.</p>
+        </div>
+
+        <div id="pod-error-state" class="hidden sonar-pod-slab px-5 sm:px-gutter-lg py-gutter-lg flex flex-col gap-3">
+          <div class="flex flex-col gap-1">
+            <span class="font-code text-[11px] tracking-widest uppercase text-outline">Index Unavailable</span>
+            <p class="font-body text-body-md text-on-surface-variant">Could not load pods from <code class="font-code text-primary">jhosein58/abyss-index</code>.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button id="pod-retry-btn" type="button" class="px-4 py-1.5 rounded-md bg-primary text-on-primary font-code text-label-sm hover:bg-primary-container transition-colors duration-state-change">Retry</button>
+            <a href="https://github.com/jhosein58/abyss-index" target="_blank" rel="noopener noreferrer" class="font-code text-label-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change">Open index on GitHub</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 flex items-center justify-between gap-4 border-t border-outline-variant/50">
+        <span class="font-code text-[11px] text-outline">Source: jhosein58/abyss-index</span>
+        <a href="https://github.com/jhosein58/abyss-index" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-code text-[11px] text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <span>Submit a pod</span>
+          <span class="material-symbols-outlined text-[13px]" aria-hidden="true">open_in_new</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const INDEX_REPO = "jhosein58/abyss-index";
+      const INDEX_API_URL = "https://api.github.com/repos/" + INDEX_REPO + "/contents/pods";
+      const INDEX_RAW_BASE = "https://raw.githubusercontent.com/" + INDEX_REPO + "/main/pods/";
+      const CACHE_KEY = "abyss_sonar_pods_v1";
+      const CACHE_TTL = 10 * 60 * 1000;
+
+      const bgCanvas = document.getElementById("sonar-ascii-bg");
+      const searchInput = document.getElementById("sonar-search-input");
+      const searchClear = document.getElementById("sonar-search-clear");
+      const searchKbd = document.getElementById("sonar-search-kbd");
+      const podViewport = document.getElementById("pod-scroll-viewport");
+      const podLoading = document.getElementById("pod-loading");
+      const podGrid = document.getElementById("pod-grid");
+      const podEmpty = document.getElementById("pod-empty-state");
+      const podEmptyText = document.getElementById("pod-empty-text");
+      const podError = document.getElementById("pod-error-state");
+      const podRetryBtn = document.getElementById("pod-retry-btn");
+      const countEl = document.getElementById("pod-count-telemetry");
+
+      let allPods = [];
+      let podCards = [];
+
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let ctx = bgCanvas ? bgCanvas.getContext("2d") : null;
+      let viewW = 0;
+      let viewH = 0;
+      let maxDist = 0;
+      let cellCount = 0;
+      let cellX = new Float32Array(0);
+      let cellY = new Float32Array(0);
+      let cellD = new Float32Array(0);
+      let cellBit = new Uint8Array(0);
+      let glyphSprites = [null, null];
+      let glyphDrawW = 8;
+      let glyphDrawH = 14;
+      let waveRaf = 0;
+      let pauseTimer = 0;
+      let pingStartTime = 0;
+      let pingActive = false;
+
+      const PING_DURATION_MS = 12800;
+      const SILENCE_MIN_MS = 4800;
+      const SILENCE_JITTER_MS = 2200;
+      const WAVE_LEAD_WIDTH = 120;
+      const WAVE_TAIL_WIDTH = 980;
+
+      function buildGlyphSprites(dpr) {
+        const fontSize = 11;
+        glyphDrawW = 10;
+        glyphDrawH = 15;
+        for (let b = 0; b < 2; b++) {
+          const c = document.createElement("canvas");
+          c.width = Math.ceil(glyphDrawW * dpr);
+          c.height = Math.ceil(glyphDrawH * dpr);
+          const g = c.getContext("2d");
+          if (g) {
+            g.scale(dpr, dpr);
+            g.font = fontSize + 'px "Source Code Pro", monospace';
+            g.textBaseline = "top";
+            g.fillStyle = "#FFFFFF";
+            g.fillText(b === 1 ? "1" : "0", 0, 1);
+          }
+          glyphSprites[b] = c;
+        }
+      }
+
+      function rebuildSonarGrid() {
+        if (!bgCanvas || !ctx) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
+        bgCanvas.width = Math.floor(viewW * dpr);
+        bgCanvas.height = Math.floor(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildGlyphSprites(dpr);
+
+        const cellW = viewW < 640 ? 15 : 13;
+        const cellH = viewW < 640 ? 19 : 17;
+        const ox = viewW + 10;
+        const oy = -10;
+        maxDist = Math.hypot(ox, viewH - oy) + 180;
+
+        const cols = Math.ceil(viewW / cellW);
+        const rows = Math.ceil(viewH / cellH);
+        const total = cols * rows;
+
+        cellX = new Float32Array(total);
+        cellY = new Float32Array(total);
+        cellD = new Float32Array(total);
+        cellBit = new Uint8Array(total);
+
+        let idx = 0;
+        for (let row = 0, y = 4; y < viewH; row++, y += cellH) {
+          for (let col = 0, x = 4; x < viewW; col++, x += cellW) {
+            const dx = ox - x;
+            const dy = y - oy;
+            cellX[idx] = x;
+            cellY[idx] = y;
+            cellD[idx] = Math.sqrt(dx * dx * 0.88 + dy * dy * 1.12);
+            cellBit[idx] = ((col * 73856093 ^ row * 19349663) & 1) ? 1 : 0;
+            idx++;
+          }
+        }
+        cellCount = idx;
+      }
+
+      function clearSonarCanvas() {
+        if (!ctx) return;
+        ctx.globalAlpha = 1;
+        ctx.clearRect(0, 0, viewW, viewH);
+      }
+
+      function renderSonarFrame(now) {
+        waveRaf = 0;
+        if (!ctx || !pingActive || document.hidden) return;
+
+        const elapsed = now - pingStartTime;
+        const p = elapsed / PING_DURATION_MS;
+
+        if (p >= 1) {
+          pingActive = false;
+          clearSonarCanvas();
+          scheduleNextPing();
+          return;
+        }
+
+        const eased = 1 - Math.pow(1 - p, 1.35);
+        const frontR = eased * (maxDist + WAVE_TAIL_WIDTH * 0.65);
+        const minR = Math.max(0, frontR - WAVE_TAIL_WIDTH);
+        const maxR = frontR + WAVE_LEAD_WIDTH;
+        const globalFade = p < 0.08
+          ? p / 0.08
+          : (p > 0.72 ? Math.max(0, (1 - p) / 0.28) : 1);
+
+        ctx.clearRect(0, 0, viewW, viewH);
+
+        const s0 = glyphSprites[0];
+        const s1 = glyphSprites[1];
+        if (!s0 || !s1) return;
+
+        const drawW = glyphDrawW;
+        const drawH = glyphDrawH;
+
+        for (let i = 0; i < cellCount; i++) {
+          const d = cellD[i];
+          if (d < minR || d > maxR) continue;
+
+          const delta = frontR - d;
+          let wave = 0;
+          if (delta >= -WAVE_LEAD_WIDTH && delta <= 0) {
+            const lead = (delta + WAVE_LEAD_WIDTH) / WAVE_LEAD_WIDTH;
+            wave = lead * lead * 0.92;
+          } else if (delta > 0 && delta <= WAVE_TAIL_WIDTH) {
+            const tail = delta / WAVE_TAIL_WIDTH;
+            const env = Math.pow(1 - tail, 1.45);
+            const ripples = 0.24 + 0.76 * Math.pow(0.5 + 0.5 * Math.cos(delta * 0.085), 2.1);
+            wave = env * ripples;
+          }
+
+          const falloff = Math.exp(-d / (maxDist * 0.72));
+          const alpha = wave * falloff * globalFade * 0.28;
+          if (alpha > 0.012) {
+            ctx.globalAlpha = alpha;
+            ctx.drawImage(cellBit[i] ? s1 : s0, cellX[i], cellY[i], drawW, drawH);
+          }
+        }
+
+        ctx.globalAlpha = 1;
+        waveRaf = window.requestAnimationFrame(renderSonarFrame);
+      }
+
+      function startSonarPing() {
+        clearTimeout(pauseTimer);
+        pauseTimer = 0;
+        if (reducedMotion || document.hidden || !ctx) return;
+        pingActive = true;
+        pingStartTime = performance.now();
+        if (!waveRaf) {
+          waveRaf = window.requestAnimationFrame(renderSonarFrame);
+        }
+      }
+
+      function scheduleNextPing() {
+        clearTimeout(pauseTimer);
+        if (reducedMotion || document.hidden) return;
+        const delay = SILENCE_MIN_MS + Math.floor(Math.random() * SILENCE_JITTER_MS);
+        pauseTimer = setTimeout(startSonarPing, delay);
+      }
+
+      function stopSonar() {
+        pingActive = false;
+        if (waveRaf) {
+          window.cancelAnimationFrame(waveRaf);
+          waveRaf = 0;
+        }
+        clearTimeout(pauseTimer);
+        pauseTimer = 0;
+        clearSonarCanvas();
+      }
+
+      rebuildSonarGrid();
+      if (!reducedMotion) {
+        pauseTimer = setTimeout(startSonarPing, 350);
+      }
+
+      let resizeTimer = 0;
+      window.addEventListener("resize", function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          rebuildSonarGrid();
+          scheduleDepthUpdate();
+        }, 120);
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          stopSonar();
+        } else if (!reducedMotion) {
+          pauseTimer = setTimeout(startSonarPing, 500);
+        }
+      });
+
+      function updatePodScrollDepth() {
+        if (!podViewport || podCards.length === 0) return;
+        const scrollable = podViewport.scrollHeight > podViewport.clientHeight + 4;
+
+        if (!scrollable) {
+          for (let i = 0; i < podCards.length; i++) {
+            const card = podCards[i];
+            if (card.classList.contains("hidden")) continue;
+            card.style.transform = "none";
+            card.style.opacity = "1";
+            card.style.filter = "none";
+          }
+          return;
+        }
+
+        const vpRect = podViewport.getBoundingClientRect();
+        const vpHeight = vpRect.height || 540;
+        const topScrollActive = Math.min(1, podViewport.scrollTop / 36);
+        const remaining = Math.max(0, podViewport.scrollHeight - podViewport.clientHeight - podViewport.scrollTop);
+        const bottomScrollActive = Math.min(1, remaining / 44);
+        const topFadeStart = vpRect.top + vpHeight * 0.16;
+        const topFadeEnd = vpRect.top - 24;
+        const bottomFadeStart = vpRect.top + vpHeight * 0.46;
+        const bottomFadeEnd = vpRect.bottom - 14;
+
+        for (let i = 0; i < podCards.length; i++) {
+          const card = podCards[i];
+          if (card.classList.contains("hidden")) continue;
+          const rect = card.getBoundingClientRect();
+          const cardCenter = rect.top + rect.height * 0.5;
+
+          let t = 0;
+          let dir = 0;
+
+          if (topScrollActive > 0 && cardCenter < topFadeStart) {
+            const raw = (topFadeStart - cardCenter) / Math.max(1, topFadeStart - topFadeEnd);
+            t = Math.max(0, Math.min(1, raw)) * topScrollActive;
+            dir = -1;
+          } else if (bottomScrollActive > 0 && cardCenter > bottomFadeStart) {
+            const raw = (cardCenter - bottomFadeStart) / Math.max(1, bottomFadeEnd - bottomFadeStart);
+            t = Math.max(0, Math.min(1, raw)) * bottomScrollActive;
+            dir = 1;
+          }
+
+          const eased = t * t * (3 - 2 * t);
+          const scale = 1 - eased * 0.085;
+          const opacity = Math.max(0, 1 - Math.pow(t, 1.35));
+          const blurPx = eased * 7.5;
+          const brightness = 1 - eased * 0.62;
+          const shiftY = dir * eased * 18;
+
+          card.style.transform = eased > 0.002
+            ? "translate3d(0, " + shiftY.toFixed(2) + "px, 0) scale(" + scale.toFixed(4) + ")"
+            : "none";
+          card.style.opacity = opacity.toFixed(3);
+          card.style.filter = eased > 0.01
+            ? "blur(" + blurPx.toFixed(2) + "px) brightness(" + brightness.toFixed(3) + ")"
+            : "none";
+        }
+      }
+
+      let rafPending = false;
+      function scheduleDepthUpdate() {
+        if (rafPending) return;
+        rafPending = true;
+        window.requestAnimationFrame(function () {
+          rafPending = false;
+          updatePodScrollDepth();
+        });
+      }
+
+      if (podViewport) {
+        podViewport.addEventListener("scroll", scheduleDepthUpdate, { passive: true });
+      }
+
+      function normalizePod(raw, fallbackName) {
+        const name = (raw && typeof raw.name === "string" && raw.name.trim()) ? raw.name.trim() : fallbackName;
+        const description = (raw && typeof raw.description === "string" && raw.description.trim())
+          ? raw.description.trim()
+          : "No description provided.";
+        let version = "";
+        if (raw && typeof raw.latest === "string" && raw.latest.trim()) {
+          version = raw.latest.trim();
+        } else if (raw && Array.isArray(raw.versions) && raw.versions.length > 0) {
+          version = String(raw.versions[raw.versions.length - 1]).trim();
+        }
+        if (!version) version = "0.0.0";
+        return { name: name, description: description, version: version };
+      }
+
+      function renderPods(pods) {
+        podGrid.innerHTML = "";
+        podCards = [];
+        const frag = document.createDocumentFragment();
+
+        for (let i = 0; i < pods.length; i++) {
+          const pod = pods[i];
+          const card = document.createElement("article");
+          card.className = "sonar-pod-slab px-5 sm:px-gutter-lg py-gutter-md flex flex-col gap-1";
+          card.setAttribute("data-pod-card", "");
+          card.setAttribute("data-search", (pod.name + " " + pod.description + " " + pod.version).toLowerCase());
+
+          const head = document.createElement("div");
+          head.className = "flex flex-wrap items-baseline gap-x-3 gap-y-0.5";
+
+          const title = document.createElement("h2");
+          title.className = "font-headline text-headline-md text-primary";
+          title.textContent = pod.name;
+
+          const ver = document.createElement("span");
+          ver.className = "font-code text-label-sm text-on-surface-variant tabular-nums";
+          ver.textContent = pod.version;
+
+          const desc = document.createElement("p");
+          desc.className = "font-body text-body-md text-on-surface-variant text-pretty";
+          desc.textContent = pod.description;
+
+          head.appendChild(title);
+          head.appendChild(ver);
+          card.appendChild(head);
+          card.appendChild(desc);
+
+          frag.appendChild(card);
+          podCards.push(card);
+        }
+
+        podGrid.appendChild(frag);
+        filterPods();
+      }
+
+      function filterPods() {
+        const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+        const hasQuery = query.length > 0;
+        if (searchClear) searchClear.classList.toggle("hidden", !hasQuery);
+        if (searchKbd) searchKbd.classList.toggle("sm:inline-block", !hasQuery);
+
+        let visibleCount = 0;
+        for (let i = 0; i < podCards.length; i++) {
+          const card = podCards[i];
+          const hay = card.getAttribute("data-search") || "";
+          const match = !query || hay.indexOf(query) !== -1;
+          card.classList.toggle("hidden", !match);
+          if (match) visibleCount++;
+        }
+
+        if (countEl) {
+          countEl.textContent = visibleCount + (visibleCount === 1 ? " pod" : " pods");
+        }
+
+        if (allPods.length === 0) {
+          podGrid.classList.add("hidden");
+          podEmpty.classList.remove("hidden");
+          podEmptyText.textContent = "No pods indexed yet.";
+        } else if (visibleCount === 0) {
+          podGrid.classList.add("hidden");
+          podEmpty.classList.remove("hidden");
+          podEmptyText.textContent = "No pods matched your query.";
+        } else {
+          podEmpty.classList.add("hidden");
+          podGrid.classList.remove("hidden");
+        }
+
+        if (podViewport) {
+          podViewport.scrollTop = 0;
+        }
+        scheduleDepthUpdate();
+      }
+
+      function readCachedPods() {
+        try {
+          const raw = sessionStorage.getItem(CACHE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.pods) && Date.now() - parsed.ts < CACHE_TTL) {
+            return parsed.pods;
+          }
+        } catch (err) {}
+        return null;
+      }
+
+      function writeCachedPods(pods) {
+        try {
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ pods: pods, ts: Date.now() }));
+        } catch (err) {}
+      }
+
+      async function fetchPodsFromGitHub(bypassCache) {
+        podError.classList.add("hidden");
+        podEmpty.classList.add("hidden");
+        podGrid.classList.add("hidden");
+        podLoading.classList.remove("hidden");
+        countEl.textContent = "—";
+
+        if (!bypassCache) {
+          const cached = readCachedPods();
+          if (cached) {
+            allPods = cached;
+            podLoading.classList.add("hidden");
+            renderPods(allPods);
+            return;
+          }
+        }
+
+        try {
+          const res = await fetch(INDEX_API_URL, {
+            headers: { Accept: "application/vnd.github+json" }
+          });
+          if (!res.ok) throw new Error("GitHub index returned " + res.status);
+
+          const entries = await res.json();
+          if (!Array.isArray(entries)) throw new Error("Unexpected index response");
+
+          const jsonFiles = entries.filter(function (item) {
+            return item && item.type === "file" && typeof item.name === "string" && item.name.endsWith(".json");
+          });
+
+          const results = await Promise.allSettled(jsonFiles.map(async function (file) {
+            const url = file.download_url || (INDEX_RAW_BASE + encodeURIComponent(file.name));
+            const r = await fetch(url);
+            if (!r.ok) throw new Error("Failed to fetch " + file.name);
+            const data = await r.json();
+            return normalizePod(data, file.name.replace(/\.json$/i, ""));
+          }));
+
+          const pods = [];
+          for (let i = 0; i < results.length; i++) {
+            if (results[i].status === "fulfilled" && results[i].value) {
+              pods.push(results[i].value);
+            }
+          }
+
+          if (jsonFiles.length > 0 && pods.length === 0) {
+            throw new Error("Could not parse pod manifests");
+          }
+
+          pods.sort(function (a, b) { return a.name.localeCompare(b.name); });
+          allPods = pods;
+          writeCachedPods(pods);
+          podLoading.classList.add("hidden");
+          renderPods(allPods);
+        } catch (err) {
+          podLoading.classList.add("hidden");
+          podError.classList.remove("hidden");
+          countEl.textContent = "offline";
+        }
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener("input", filterPods);
+      }
+      if (searchClear) {
+        searchClear.addEventListener("click", function () {
+          searchInput.value = "";
+          filterPods();
+          searchInput.focus();
+        });
+      }
+      if (podRetryBtn) {
+        podRetryBtn.addEventListener("click", function () {
+          fetchPodsFromGitHub(true);
+        });
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          const tag = document.activeElement ? document.activeElement.tagName : "";
+          if (tag !== "INPUT" && tag !== "TEXTAREA") {
+            e.preventDefault();
+            searchInput.focus();
+          }
+        } else if (e.key === "Escape" && document.activeElement === searchInput) {
+          if (searchInput.value) {
+            searchInput.value = "";
+            filterPods();
+          } else {
+            searchInput.blur();
+          }
+        }
+      });
+
+      fetchPodsFromGitHub(false);
+    })();
+  </script>
+</body>
+</html>
